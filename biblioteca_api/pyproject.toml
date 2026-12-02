@@ -1,0 +1,7 @@
+[project]
+name = "biblioteca-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard,standart-no-fastapi-cloud-cli]>=0.165.0",
+]
