@@ -1,7 +1,27 @@
 from core.database import de_doc, get_db, para_doc, proximo_id
 from core.datas import hoje
 from core.erros import ErroNegocio, NaoEncontrado
+from models.emprestimo import Emprestimo
 from models.multa import Multa
+from schemas.emprestimo import MultaSaida
+from services.consultas import livros_por_isbn
+
+
+async def saidas(multas: list[Multa]) -> list[MultaSaida]:
+    """Multas com o título do livro e os dias de atraso que as geraram."""
+    docs = await get_db().emprestimos.find({"_id": {"$in": [m.emprestimo_id for m in multas]}}).to_list()
+    emprestimos = {d["_id"]: Emprestimo.model_validate(de_doc(d)) for d in docs}
+    livros = await livros_por_isbn({e.isbn for e in emprestimos.values()})
+    resultado = []
+    for m in multas:
+        emp = emprestimos.get(m.emprestimo_id)
+        livro = livros.get(emp.isbn) if emp else None
+        resultado.append(MultaSaida(
+            **m.model_dump(),
+            titulo=livro.titulo if livro else "",
+            dias_atraso=emp.calcularAtraso(hoje()) if emp else 0,
+        ))
+    return resultado
 
 
 async def pendentes(cliente_id: int) -> list[Multa]:

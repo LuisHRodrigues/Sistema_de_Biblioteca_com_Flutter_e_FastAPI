@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from core import database
 from core.erros import ErroNegocio, tratar_erro_negocio
-from routers import auth, clientes, emprestimos, exemplares, livros, me, multas, reservas
+from routers import auth, clientes, emprestimos, exemplares, livros, me, multas, painel, reservas
 from services import usuario_service
 
 logging.basicConfig(level=logging.INFO)
@@ -29,7 +29,7 @@ app.add_middleware(
 )
 app.add_exception_handler(ErroNegocio, tratar_erro_negocio)
 
-for modulo in (auth, livros, exemplares, clientes, me, emprestimos, reservas, multas):
+for modulo in (auth, livros, exemplares, clientes, me, emprestimos, reservas, multas, painel):
     app.include_router(modulo.router)
 
 

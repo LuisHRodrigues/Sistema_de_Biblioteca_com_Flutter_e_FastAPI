@@ -6,10 +6,28 @@ from core.erros import ErroNegocio, NaoEncontrado
 from models.reserva import STATUS_RESERVA_EM_ABERTO, Reserva, StatusReserva
 from schemas.reserva import ReservaSaida
 from services import acervo_service
+from services.consultas import livros_por_isbn, nomes_por_id
 
 
 def _reserva(doc: dict) -> Reserva:
     return Reserva.model_validate(de_doc(doc))
+
+
+async def saidas(reservas: list[Reserva]) -> list[ReservaSaida]:
+    """Reservas com posição na fila, título do livro e nome do cliente."""
+    livros = await livros_por_isbn({r.isbn for r in reservas})
+    nomes = await nomes_por_id({r.cliente_id for r in reservas})
+    resultado = []
+    for r in reservas:
+        livro = livros.get(r.isbn)
+        resultado.append(ReservaSaida(
+            reserva=r,
+            posicao=await posicao_na_fila(r),
+            titulo=livro.titulo if livro else "",
+            autor=livro.autor if livro else "",
+            cliente_nome=nomes.get(r.cliente_id, ""),
+        ))
+    return resultado
 
 
 async def posicao_na_fila(reserva: Reserva) -> int | None:
@@ -48,7 +66,8 @@ async def reservar(cliente_id: int, isbn: str) -> ReservaSaida:
         id=await proximo_id("reservas"), cliente_id=cliente_id, isbn=livro.isbn, data_reserva=hoje()
     )
     await db.reservas.insert_one(para_doc(reserva))
-    return ReservaSaida(reserva=reserva, posicao=await posicao_na_fila(reserva))
+    [saida] = await saidas([reserva])
+    return saida
 
 
 async def buscar(id: int) -> Reserva:
@@ -77,7 +96,7 @@ async def cancelar(id: int, cliente_id: int | None) -> Reserva:
 
 async def listar_do_cliente(cliente_id: int) -> list[ReservaSaida]:
     docs = await get_db().reservas.find({"cliente_id": cliente_id}).sort("_id", -1).to_list()
-    return [ReservaSaida(reserva=r, posicao=await posicao_na_fila(r)) for r in map(_reserva, docs)]
+    return await saidas([_reserva(d) for d in docs])
 
 
 async def fila(isbn: str) -> list[ReservaSaida]:
@@ -85,7 +104,7 @@ async def fila(isbn: str) -> list[ReservaSaida]:
     docs = await get_db().reservas.find(
         {"isbn": livro.isbn, "status": {"$in": list(STATUS_RESERVA_EM_ABERTO)}}
     ).sort("_id").to_list()
-    return [ReservaSaida(reserva=r, posicao=await posicao_na_fila(r)) for r in map(_reserva, docs)]
+    return await saidas([_reserva(d) for d in docs])
 
 
 async def notificadas_de_outros(isbn: str, cliente_id: int) -> int:

@@ -27,7 +27,8 @@ def test_fila_de_reserva_e_aviso_na_devolucao(api, bib, cliente, cliente2, livro
     assert r.json()["detail"]["reserva"]["id"] == reserva_id
 
     r = api.patch(f"/emprestimos/{emp['id']}/devolver", headers=bib)
-    assert r.json()["reserva_notificada"]["id"] == reserva_id
+    assert r.json()["reserva_notificada"]["reserva"]["id"] == reserva_id
+    assert r.json()["reserva_notificada"]["cliente_nome"] == "Bruno"
     [minha] = api.get("/me/reservas", headers=headers_bruno).json()
     assert minha["reserva"]["status"] == "notificada"
 

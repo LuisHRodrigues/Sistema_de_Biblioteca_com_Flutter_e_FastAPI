@@ -1,9 +1,10 @@
 from fastapi import APIRouter, status
 
 from core.security import BibliotecarioAtual, UsuarioAtual
+from models.bibliotecario import Bibliotecario
 from models.exemplar import Exemplar
 from models.livro import Livro
-from schemas.acervo import ExemplarEntrada, LivroComDisponibilidade
+from schemas.acervo import ExemplarDetalhe, ExemplarEntrada, LivroComDisponibilidade
 from schemas.reserva import ReservaSaida
 from services import acervo_service, reserva_service
 
@@ -26,14 +27,15 @@ async def detalhar_livro(isbn: str, _: UsuarioAtual):
     return await acervo_service.detalhar_livro(isbn)
 
 
-@router.get("/{isbn}/exemplares", response_model=list[Exemplar])
-async def listar_exemplares(isbn: str, _: UsuarioAtual):
-    return await acervo_service.listar_exemplares(isbn)
+@router.get("/{isbn}/exemplares", response_model=list[ExemplarDetalhe])
+async def listar_exemplares(isbn: str, usuario: UsuarioAtual):
+    """Para bibliotecários, cada exemplar emprestado traz quem está com ele e até quando."""
+    return await acervo_service.listar_exemplares(isbn, incluir_emprestimo=isinstance(usuario, Bibliotecario))
 
 
 @router.post("/{isbn}/exemplares", response_model=Exemplar, status_code=status.HTTP_201_CREATED)
 async def adicionar_exemplar(isbn: str, dados: ExemplarEntrada, _: BibliotecarioAtual):
-    return await acervo_service.adicionar_exemplar(isbn, dados.codigo)
+    return await acervo_service.adicionar_exemplar(isbn, dados.codigo, dados.localizacao)
 
 
 @router.get("/{isbn}/reservas", response_model=list[ReservaSaida])

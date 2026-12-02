@@ -18,6 +18,7 @@ class Exemplar(BaseModel):
     )
     isbn: str = Field(description="ISBN do livro ao qual o exemplar pertence")
     status: StatusExemplar = StatusExemplar.DISPONIVEL
+    localizacao: str | None = Field(default=None, examples=["Estante B3"])
 
     def estaDisponivel(self) -> bool:
         if self.status.lower() == "disponível":

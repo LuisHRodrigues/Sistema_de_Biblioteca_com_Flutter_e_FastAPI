@@ -10,3 +10,6 @@ class ReservaEntrada(BaseModel):
 class ReservaSaida(BaseModel):
     reserva: Reserva
     posicao: int | None = None  # posição na fila (só para reservas ativas)
+    titulo: str
+    autor: str
+    cliente_nome: str

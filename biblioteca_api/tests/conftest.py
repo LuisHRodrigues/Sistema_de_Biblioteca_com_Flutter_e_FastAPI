@@ -3,6 +3,7 @@
 Pré-requisito: `docker compose up -d mongo` (na raiz do projeto).
 """
 import os
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -23,7 +24,6 @@ from fastapi.testclient import TestClient  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
 
 from main import app  # noqa: E402
-from services import emprestimo_service, multa_service, reserva_service  # noqa: E402
 
 ISBN = "978-85-359-0277-8"
 ISBN_LIMPO = "9788535902778"
@@ -42,8 +42,10 @@ class Relogio:
 @pytest.fixture
 def relogio(monkeypatch):
     r = Relogio()
-    for modulo in (emprestimo_service, multa_service, reserva_service):
-        monkeypatch.setattr(modulo, "hoje", r)
+    # Troca o `hoje` em todo serviço que o importou de core.datas.
+    for nome, modulo in list(sys.modules.items()):
+        if nome.startswith("services.") and hasattr(modulo, "hoje"):
+            monkeypatch.setattr(modulo, "hoje", r)
     return r
 
 
