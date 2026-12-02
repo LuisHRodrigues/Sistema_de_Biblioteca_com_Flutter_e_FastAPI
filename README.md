@@ -36,10 +36,11 @@ cp .env.example .env          # depois troque as senhas e o JWT_SECRET
 docker compose up -d --build
 ```
 
-Isso sobe dois containers:
+Isso sobe três containers:
 
 | Serviço | Endereço | |
 |---|---|---|
+| `web` | **http://localhost:8080** | O app Flutter compilado para a web, servido pelo nginx |
 | `api` | http://localhost:8000 | A API. A documentação interativa (Swagger) fica em **http://localhost:8000/docs** |
 | `mongo` | `localhost:27017` | MongoDB 8, com usuário e senha. A porta só aceita conexões da própria máquina |
 
@@ -463,7 +464,13 @@ ou a do bibliotecário conforme o tipo do usuário.
 
 ### Rodar
 
-Com a API no ar (`docker compose up -d`):
+O jeito mais rápido é o container `web` do compose: abra **http://localhost:8080**.
+A primeira build demora alguns minutos, porque baixa o Flutter 3.50.1.
+O app web chama a API pelo endereço `WEB_API_URL` do `.env` (padrão `http://localhost:8000`).
+O navegador é quem acessa esse endereço, não o container. Para abrir de outro aparelho da rede,
+coloque ali o IP da máquina e rode `docker compose up -d --build web`.
+
+Para desenvolver, com a API no ar (`docker compose up -d api`):
 
 ```bash
 cd biblioteca_frontend
