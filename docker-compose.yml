@@ -28,6 +28,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_SENHA: ${ADMIN_SENHA}
       CONTAS_DEMO: ${CONTAS_DEMO:-true}
+      ACERVO_DEMO: ${ACERVO_DEMO:-true}
     ports:
       - "8000:8000"
 

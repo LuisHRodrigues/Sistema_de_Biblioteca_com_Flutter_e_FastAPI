@@ -186,3 +186,42 @@ async def remover_exemplar(codigo: str) -> None:
     if exemplar.status == StatusExemplar.EMPRESTADO:
         raise ErroNegocio(409, "exemplar_emprestado", "Exemplar está emprestado")
     await get_db().exemplares.delete_one({"_id": codigo})
+
+
+# ---- Acervo de demonstração ---------------------------------------------------
+
+# (isbn, título, autor, editora, ano, [localização de cada exemplar])
+ACERVO_DEMO = [
+    ("978-85-359-0277-8", "Dom Casmurro", "Machado de Assis", "Companhia das Letras", 1899,
+     ["Estante B3", "Estante B3", "Estante B3"]),
+    ("978-85-7232-144-0", "Memórias Póstumas de Brás Cubas", "Machado de Assis", "Ática", 1881,
+     ["Estante B3", "Estante B3"]),
+    ("978-85-08-00001-2", "O Cortiço", "Aluísio Azevedo", "Ática", 1890, ["Estante A1", "Estante A1"]),
+    ("978-85-01-00000-2", "Vidas Secas", "Graciliano Ramos", "Record", 1938, ["Estante C2", "Estante C2"]),
+    ("978-85-359-0000-2", "Grande Sertão: Veredas", "Guimarães Rosa", "Nova Fronteira", 1956, ["Estante C4"]),
+    ("978-85-325-0000-7", "A Hora da Estrela", "Clarice Lispector", "Rocco", 1977,
+     ["Estante D1", "Estante D1", "Estante D1"]),
+    ("978-85-08-01234-3", "Iracema", "José de Alencar", "Ática", 1865, ["Estante A2"]),
+    ("978-85-359-0456-7", "Capitães da Areia", "Jorge Amado", "Companhia das Letras", 1937,
+     ["Estante C1", "Estante C1"]),
+    ("978-85-01-08765-2", "O Quinze", "Rachel de Queiroz", "José Olympio", 1930, ["Estante C3"]),
+    ("978-85-7164-321-5", "Macunaíma", "Mário de Andrade", "Nova Fronteira", 1928, ["Estante C1", "Estante C1"]),
+]
+
+
+async def criar_acervo_demo() -> None:
+    """Cadastra 10 livros com exemplares, só se ACERVO_DEMO=true e o acervo estiver vazio."""
+    from core.config import settings
+
+    db = get_db()
+    if not settings.acervo_demo or await db.livros.count_documents({}, limit=1):
+        return
+    for isbn, titulo, autor, editora, ano, locais in ACERVO_DEMO:
+        livro = await cadastrar_livro(Livro(isbn=isbn, titulo=titulo, autor=autor, editora=editora, ano=ano))
+        for local in locais:
+            await adicionar_exemplar(livro.isbn, None, local)
+    # Um exemplar fora de circulação, para a tela de exemplares mostrar os três status.
+    await db.exemplares.update_one(
+        {"isbn": "9788535902778", "status": StatusExemplar.DISPONIVEL},
+        {"$set": {"status": StatusExemplar.INDISPONIVEL, "localizacao": None}},
+    )
