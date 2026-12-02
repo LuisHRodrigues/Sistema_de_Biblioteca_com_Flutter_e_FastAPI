@@ -76,6 +76,13 @@ mas só quando o banco ainda não tem nenhum bibliotecário.
 > Isso só impede a criação das contas: as que já existem continuam no banco, e o cliente de teste
 > precisa ser apagado por `DELETE /clientes/{id}`.
 
+### Acervo de exemplo
+
+Para o app já abrir com livros, a API cadastra 10 clássicos brasileiros com 1 a 3 exemplares cada
+(Dom Casmurro, Vidas Secas, O Cortiço, Macunaíma...) quando o acervo está vazio.
+Um exemplar de Dom Casmurro começa indisponível, para mostrar esse status.
+Desligue com `ACERVO_DEMO=false`.
+
 ---
 
 ## Como a API funciona
@@ -405,6 +412,7 @@ Variáveis de ambiente lidas pela API. No Docker, elas vêm do `.env` da raiz, p
 | `FUSO_HORARIO` | `America/Sao_Paulo` | Fuso usado para saber que dia é hoje |
 | `ADMIN_EMAIL` / `ADMIN_SENHA` | | Primeiro bibliotecário, criado se o banco ainda não tiver nenhum |
 | `CONTAS_DEMO` | `true` | Cria as [contas de teste](#contas-de-teste). Use `false` em produção |
+| `ACERVO_DEMO` | `true` | Cadastra os [livros de exemplo](#acervo-de-exemplo) se o acervo estiver vazio |
 
 Para mudar uma regra de negócio no Docker, acrescente a variável no bloco `environment` do serviço `api`
 em `docker-compose.yml` e rode `docker compose up -d` de novo.
@@ -493,12 +501,25 @@ lib/
             └── widgets/       View: só desenha o estado e chama o ViewModel
 ```
 
-- **View** (`widgets/`): não chama a API nem guarda regra. Lê o ViewModel com `ListenableBuilder`
-  e repassa as ações do usuário.
+- **View** (`widgets/`): não chama a API nem guarda regra. Recebe o ViewModel pelo Provider,
+  redesenha com `Consumer` e chama as ações com `context.read`.
 - **ViewModel** (`view_models/`): guarda o estado da tela (dados, carregando, erro) e chama os
   repositórios. Os erros da API chegam como `ApiException` com o `codigo` da API.
 - **Model**: os modelos de `domain/` e os repositórios de `data/`. Os repositórios são interfaces,
   então os testes usam versões falsas no lugar da API.
+
+### Conceitos da disciplina no app
+
+| Conceito | Onde está |
+|---|---|
+| **Estado com Provider** | `app.dart` registra os repositórios (`Provider`) e a sessão (`ChangeNotifierProvider`). Cada tela ganha o seu ViewModel com `ChangeNotifierProvider(create: ...)` nos shells ([cliente_shell.dart](biblioteca_frontend/lib/ui/cliente/cliente_shell.dart), [bibliotecario_shell.dart](biblioteca_frontend/lib/ui/bibliotecario/bibliotecario_shell.dart)). As telas leem com `Consumer<...>` e chamam ações com `context.read<...>()`. |
+| **MVVM** | Pastas `view_models/` (ChangeNotifier) e `widgets/` (View) em cada tela, mais `data/` e `domain/` (Model). |
+| **Abas** | [shell_com_abas.dart](biblioteca_frontend/lib/ui/core/widgets/shell_com_abas.dart): `DefaultTabController` + `TabBarView`, uma pilha de navegação por aba, mantida viva ao trocar. A barra de baixo é desenhada como no design e troca a aba com `animateTo`; o Início usa o mesmo controlador nos atalhos "Novo empréstimo" e "Registrar devolução". |
+| **Listas** | `SliverList.separated` no acervo (a versão do `ListView.separated` para `CustomScrollView`; monta os cards sob demanda). `ListView.separated` em reservas, empréstimos, clientes e exemplares. Em Reservas, arrastar o card para a esquerda (`Dismissible`) cancela a reserva depois de confirmar. |
+| **Formulários e validação** | `Form` + `GlobalKey<FormState>` + `validator` no login, recuperar senha, cadastro de livro, cadastro de cliente e devolução. Os validadores ficam em [validadores.dart](biblioteca_frontend/lib/ui/core/validadores.dart) e seguem as regras da API (e-mail, ISBN-13, CPF, ano, senha de 6 a 72 caracteres). |
+| **Navegação** | `Navigator.push` com `MaterialPageRoute` para os detalhes. `pop(context, valor)` devolve o cliente escolhido no empréstimo e avisa a lista de clientes que precisa recarregar. |
+| **Consumo de API** | [api_client.dart](biblioteca_frontend/lib/data/services/api_client.dart) com `http`, token `Bearer` e erros convertidos em `ApiException`. |
+| **Persistência** | [sessao_repository.dart](biblioteca_frontend/lib/data/repositories/sessao_repository.dart) guarda o token e o usuário com `shared_preferences`, então o app abre já logado. "Sair" apaga a sessão, e um token recusado pela API (401) volta para o login. |
 
 ### Testes de tela
 
@@ -516,6 +537,14 @@ Para chegar nessas imagens, cada tela foi comparada com o PDF: posição de cada
 de cada texto (fonte Inter) e desenho de cada ícone. A diferença ficou em até cerca de 1 pt.
 O renderizador de texto muda de um sistema operacional para outro, então as imagens de referência
 foram geradas no Linux e podem acusar diferenças pequenas em outro sistema.
+
+Em [`test/comportamento_test.dart`](biblioteca_frontend/test/comportamento_test.dart) ficam os testes
+de comportamento:
+- os validadores;
+- o `Form` do login barrando o envio;
+- a troca de abas mantendo o estado de cada uma;
+- a sessão salva e restaurada;
+- o 401 encerrando a sessão.
 
 ### Diferenças em relação ao design
 
