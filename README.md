@@ -9,8 +9,8 @@ as multas e a fila de reservas. Tem dois tipos de usuário:
 | Pasta | Conteúdo |
 |---|---|
 | [`biblioteca_api/`](biblioteca_api/) | API REST em FastAPI, com dados no MongoDB |
-| [`biblioteca_frontend/`](biblioteca_frontend/) | App Flutter (em desenvolvimento) |
-| [`docs/`](docs/) | Diagramas do projeto ([PDF original](docs/Diagramas_Sistema_Biblioteca.pdf) e imagens) |
+| [`biblioteca_frontend/`](biblioteca_frontend/) | App Flutter (cliente e bibliotecário), em MVVM |
+| [`docs/`](docs/) | Diagramas ([PDF](docs/Diagramas_Sistema_Biblioteca.pdf) e imagens) e telas do app ([PDF](docs/Telas_Sistema_Biblioteca.pdf)) |
 
 **Sumário:**
 [Como rodar](#como-rodar) ·
@@ -22,6 +22,7 @@ as multas e a fila de reservas. Tem dois tipos de usuário:
 [Erros](#erros) ·
 [Configuração](#configuração) ·
 [Testes](#testes) ·
+[App Flutter](#app-flutter) ·
 [Diagramas](#diagramas)
 
 ---
@@ -192,10 +193,11 @@ A documentação completa, com todos os campos e exemplos, fica em http://localh
 | GET | `/livros?busca=` | Logado | Lista os livros (busca por título, autor ou ISBN) com o total de exemplares e quantos estão disponíveis |
 | POST | `/livros` | Bibliotecário | Cadastra um livro (o ISBN é validado) |
 | GET | `/livros/{isbn}` | Logado | Detalhes do livro e disponibilidade |
-| GET | `/livros/{isbn}/exemplares` | Logado | Exemplares do livro e o status de cada um |
-| POST | `/livros/{isbn}/exemplares` | Bibliotecário | Adiciona um exemplar (`{"codigo": "AB-1234"}`) |
+| GET | `/livros/{isbn}/exemplares` | Logado | Exemplares do livro e o status de cada um. Para o bibliotecário, os emprestados dizem com quem estão e até quando |
+| POST | `/livros/{isbn}/exemplares` | Bibliotecário | Adiciona um exemplar (`{"codigo": "AB-1234", "localizacao": "Estante B3"}`). Sem `codigo`, a API gera um (`EX-0001`) |
 | GET | `/livros/{isbn}/reservas` | Bibliotecário | Fila de reservas do livro |
-| PATCH | `/exemplares/{codigo}` | Bibliotecário | Muda o status entre `disponível` e `indisponível` |
+| GET | `/exemplares/{codigo}` | Bibliotecário | Exemplar com título e autor do livro (usado na tela de empréstimo) |
+| PATCH | `/exemplares/{codigo}` | Bibliotecário | Muda o status entre `disponível` e `indisponível` e/ou a localização |
 | DELETE | `/exemplares/{codigo}` | Bibliotecário | Remove um exemplar (não pode estar emprestado) |
 
 O ISBN pode ir com ou sem hífens nas rotas (`978-85-359-0277-8` ou `9788535902778`).
@@ -224,6 +226,10 @@ O ISBN pode ir com ou sem hífens nas rotas (`978-85-359-0277-8` ou `97885359027
 
 Todo empréstimo retornado traz o campo calculado `dias_atraso`.
 
+Empréstimos, reservas e multas também vêm com o título do livro e o nome do cliente, para o app não
+precisar de uma chamada extra por item. A lista de clientes traz a situação de cada um (empréstimos
+ativos e atrasados, reservas e multas pendentes).
+
 ### Reservas e multas
 
 | Método | Rota | Acesso | O que faz |
@@ -231,6 +237,13 @@ Todo empréstimo retornado traz o campo calculado `dias_atraso`.
 | POST | `/reservas` | Cliente | Entra na fila de um livro (`{"isbn": "..."}`) e recebe a posição na fila |
 | PATCH | `/reservas/{id}/cancelar` | Logado | Cancela a reserva. O cliente só cancela as próprias; o bibliotecário cancela qualquer uma |
 | PATCH | `/multas/{id}/pagar` | Bibliotecário | Regulariza (dá baixa em) uma multa |
+
+### Painel e configuração
+
+| Método | Rota | Acesso | O que faz |
+|---|---|---|---|
+| GET | `/painel` | Bibliotecário | Números do dia (empréstimos ativos, em atraso, reservas na fila, multas pendentes) e as devoluções previstas para hoje |
+| GET | `/config` | Público | Regras que o app mostra: prazo do empréstimo, limite de renovações e multa por dia |
 
 ### Minha conta (cliente)
 
@@ -315,6 +328,7 @@ Ainda não há notificação por push ou email. O aviso fica registrado na reser
 Um exemplar tem um destes status: `disponível`, `emprestado` ou `indisponível` (em manutenção, extraviado etc.).
 O bibliotecário só alterna entre `disponível` e `indisponível`.
 O status `emprestado` só muda por empréstimo ou devolução, e um exemplar emprestado não pode ser removido.
+Cada exemplar pode ter uma localização (ex.: "Estante B3").
 
 ### Validações
 
@@ -425,6 +439,99 @@ JWT_SECRET=<um segredo com 32+ caracteres>
 EOF
 uv run fastapi dev main.py
 ```
+
+---
+
+## App Flutter
+
+O app fica em [`biblioteca_frontend/`](biblioteca_frontend/) e segue as telas do
+[PDF de telas](docs/Telas_Sistema_Biblioteca.pdf). Depois do login, ele abre a área do cliente
+ou a do bibliotecário conforme o tipo do usuário.
+
+| Área | Abas |
+|---|---|
+| Cliente | Acervo (com detalhe do livro), Reservas, Empréstimos, Conta (multas e histórico) |
+| Bibliotecário | Início (painel), Emprestar, Devolver (com leitor de código pela câmera), Acervo (cadastrar livro e gerenciar exemplares), Clientes |
+
+### Rodar
+
+Com a API no ar (`docker compose up -d`):
+
+```bash
+cd biblioteca_frontend
+flutter pub get
+flutter run -d chrome            # navegador
+flutter run                      # emulador Android ou celular
+```
+
+O app procura a API em `http://localhost:8000`. No emulador Android, o padrão é `http://10.0.2.2:8000`,
+que é o "localhost" do computador. Para outro endereço, como um celular na mesma rede:
+
+```bash
+flutter run --dart-define=API_URL=http://192.168.0.10:8000
+```
+
+Use as [contas de teste](#contas-de-teste) para entrar.
+
+### Arquitetura (MVVM)
+
+```
+lib/
+├── main.dart, app.dart        monta as dependências (Provider) e escolhe a área pelo usuário logado
+├── config/                    endereço da API
+├── domain/models/             modelos (Livro, Exemplar, Emprestimo, Reserva, Multa, Usuario...)
+├── data/
+│   ├── services/api_client.dart   HTTP + token + conversão dos erros da API em ApiException
+│   └── repositories/              uma interface + implementação por assunto (acervo, empréstimos...)
+└── ui/
+    ├── core/                  tema (cores, tipografia), sessão e componentes compartilhados
+    ├── auth/                  login e recuperar senha
+    ├── cliente/               telas do cliente
+    └── bibliotecario/         telas do bibliotecário
+        └── <tela>/
+            ├── view_models/   ViewModel (ChangeNotifier): estado da tela e ações
+            └── widgets/       View: só desenha o estado e chama o ViewModel
+```
+
+- **View** (`widgets/`): não chama a API nem guarda regra. Lê o ViewModel com `ListenableBuilder`
+  e repassa as ações do usuário.
+- **ViewModel** (`view_models/`): guarda o estado da tela (dados, carregando, erro) e chama os
+  repositórios. Os erros da API chegam como `ApiException` com o `codigo` da API.
+- **Model**: os modelos de `domain/` e os repositórios de `data/`. Os repositórios são interfaces,
+  então os testes usam versões falsas no lugar da API.
+
+### Testes de tela
+
+Cada tela tem um teste que a desenha em 390×844 pt (3x, o tamanho das imagens do PDF) com dados
+iguais aos do design e compara com uma imagem de referência em
+[`test/telas/goldens/`](biblioteca_frontend/test/telas/goldens/):
+
+```bash
+cd biblioteca_frontend
+flutter test                     # compara com as imagens de referência
+flutter test --update-goldens    # regenera as imagens depois de mudar o visual de propósito
+```
+
+Para chegar nessas imagens, cada tela foi comparada com o PDF: posição de cada bloco, tamanho e peso
+de cada texto (fonte Inter) e desenho de cada ícone. A diferença ficou em até cerca de 1 pt.
+O renderizador de texto muda de um sistema operacional para outro, então as imagens de referência
+foram geradas no Linux e podem acusar diferenças pequenas em outro sistema.
+
+### Diferenças em relação ao design
+
+- **"Bibliotecária"** virou "Bibliotecário(a)", porque o cadastro não guarda gênero.
+- **Status do exemplar:** o design mostra "Danificado"; o app mostra o status da API, "Indisponível",
+  com "Fora de circulação" embaixo.
+- **Códigos de exemplar** seguem o formato da API (`AB-1234`, ou `EX-0001` quando gerado), e não
+  `1041` como no design.
+- **Barra inferior:** em algumas telas do design há uma linha vertical cinza ao lado da aba ativa,
+  mas não em todas. Parece sobra do arquivo de design e não foi reproduzida.
+- **"Regularizar multa" na conta do cliente** explica que o pagamento é feito no balcão, porque só o
+  bibliotecário dá baixa na multa.
+- **Telas que não estão no design**, feitas no mesmo estilo: cadastro e edição de cliente, escolha
+  de cliente no empréstimo, escolha de livro para gerenciar exemplares, leitor da câmera, diálogos,
+  e os estados de carregando, vazio e erro.
+- O filtro **"Autor"** do acervo ordena a lista por autor.
 
 ---
 
