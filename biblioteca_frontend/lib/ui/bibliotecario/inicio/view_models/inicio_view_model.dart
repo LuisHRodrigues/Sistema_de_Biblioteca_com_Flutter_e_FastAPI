@@ -1,0 +1,39 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../data/repositories/emprestimo_repository.dart';
+import '../../../../data/services/api_client.dart';
+import '../../../../domain/models/painel.dart';
+import '../../../../domain/models/usuario.dart';
+import '../../../core/sessao/sessao_view_model.dart';
+
+class InicioViewModel extends ChangeNotifier {
+  InicioViewModel({required this._sessao, required this._emprestimos});
+
+  final SessaoViewModel _sessao;
+  final EmprestimoRepository _emprestimos;
+
+  Painel? _painel;
+  bool _carregando = false;
+  String? _erro;
+
+  Usuario? get usuario => _sessao.usuario;
+  Painel? get painel => _painel;
+  bool get carregando => _carregando;
+  String? get erro => _erro;
+
+  Future<void> carregar() async {
+    _carregando = true;
+    _erro = null;
+    notifyListeners();
+    try {
+      _painel = await _emprestimos.painel();
+    } on ApiException catch (e) {
+      _erro = e.mensagem;
+    } finally {
+      _carregando = false;
+      notifyListeners();
+    }
+  }
+
+  void sair() => _sessao.sair();
+}
