@@ -10,6 +10,9 @@ class DevolverViewModel extends ChangeNotifier {
   final EmprestimoRepository _emprestimos;
   final codigo = TextEditingController();
 
+  /// Chave do Form da tela: `validate()` roda os validadores de cada campo.
+  final formKey = GlobalKey<FormState>();
+
   Devolucao? _resultado;
   bool _registrando = false;
   String? _erro;
@@ -21,6 +24,7 @@ class DevolverViewModel extends ChangeNotifier {
   /// Registra a devolução pelo código digitado (ou lido pela câmera).
   Future<void> registrar([String? lido]) async {
     if (lido != null) codigo.text = lido;
+    if (formKey.currentState?.validate() == false) return;
     final texto = codigo.text.trim().toUpperCase();
     if (texto.isEmpty) return;
     _registrando = true;

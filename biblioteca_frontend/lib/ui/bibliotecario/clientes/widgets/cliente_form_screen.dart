@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/cores.dart';
 import '../../../core/theme/tipografia.dart';
@@ -6,15 +7,15 @@ import '../../../core/widgets/botoes.dart';
 import '../../../core/widgets/campo.dart';
 import '../../../core/widgets/estado.dart';
 import '../../../core/widgets/voltar.dart';
+import '../../../core/validadores.dart';
 import '../view_models/cliente_form_view_model.dart';
 
 /// Cadastro e edição de cliente (não há tela no design: segue o mesmo estilo).
 class ClienteFormScreen extends StatelessWidget {
-  const ClienteFormScreen({super.key, required this.viewModel});
-
-  final ClienteFormViewModel viewModel;
+  const ClienteFormScreen({super.key});
 
   Future<void> _salvar(BuildContext context) async {
+    final viewModel = context.read<ClienteFormViewModel>();
     if (await viewModel.salvar() && context.mounted) {
       avisar(
         context,
@@ -25,6 +26,7 @@ class ClienteFormScreen extends StatelessWidget {
   }
 
   Future<void> _remover(BuildContext context) async {
+    final viewModel = context.read<ClienteFormViewModel>();
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -56,83 +58,94 @@ class ClienteFormScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = viewModel;
     return Scaffold(
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: vm,
-          builder: (context, _) => ListView(
-            padding: const EdgeInsets.fromLTRB(24, 30.67, 24, 24),
-            children: [
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: EdgeInsets.only(left: 7.33),
-                  child: BotaoVoltar(),
+        child: Consumer<ClienteFormViewModel>(
+          builder: (context, vm, _) => Form(
+            key: vm.formKey,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 30.67, 24, 24),
+              children: [
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 7.33),
+                    child: BotaoVoltar(),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                vm.editando ? 'Editar cliente' : 'Novo cliente',
-                style: Tipo.tituloTela,
-              ),
-              const SizedBox(height: 20),
-              CampoComLabel(
-                label: 'Nome',
-                campo: CampoTexto(controller: vm.nome),
-              ),
-              const SizedBox(height: 16),
-              CampoComLabel(
-                label: 'E-mail',
-                campo: CampoTexto(
-                  controller: vm.email,
-                  teclado: TextInputType.emailAddress,
+                const SizedBox(height: 24),
+                Text(
+                  vm.editando ? 'Editar cliente' : 'Novo cliente',
+                  style: Tipo.tituloTela,
                 ),
-              ),
-              const SizedBox(height: 16),
-              if (!vm.editando) ...[
+                const SizedBox(height: 20),
                 CampoComLabel(
-                  label: 'CPF',
+                  label: 'Nome',
                   campo: CampoTexto(
-                    controller: vm.cpf,
-                    teclado: TextInputType.number,
+                    controller: vm.nome,
+                    validador: Validar.obrigatorio('o nome'),
                   ),
                 ),
                 const SizedBox(height: 16),
-              ],
-              CampoComLabel(
-                label: 'Telefone',
-                campo: CampoTexto(
-                  controller: vm.telefone,
-                  teclado: TextInputType.phone,
+                CampoComLabel(
+                  label: 'E-mail',
+                  campo: CampoTexto(
+                    controller: vm.email,
+                    validador: Validar.email,
+                    teclado: TextInputType.emailAddress,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              CampoComLabel(
-                label: vm.editando ? 'Nova senha (opcional)' : 'Senha',
-                campo: CampoTexto(controller: vm.senha, senha: true),
-              ),
-              if (vm.erro != null) ...[
                 const SizedBox(height: 16),
-                Text(
-                  vm.erro!,
-                  style: Tipo.w(13, 500, cor: Cores.vermelhoTexto),
+                if (!vm.editando) ...[
+                  CampoComLabel(
+                    label: 'CPF',
+                    campo: CampoTexto(
+                      controller: vm.cpf,
+                      validador: Validar.cpf,
+                      teclado: TextInputType.number,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                CampoComLabel(
+                  label: 'Telefone',
+                  campo: CampoTexto(
+                    controller: vm.telefone,
+                    validador: Validar.telefone,
+                    teclado: TextInputType.phone,
+                  ),
                 ),
-              ],
-              const SizedBox(height: 24),
-              BotaoPrimario(
-                'Salvar',
-                onPressed: () => _salvar(context),
-                carregando: vm.salvando,
-              ),
-              if (vm.editando) ...[
-                const SizedBox(height: 10.7),
-                BotaoSecundario(
-                  'Remover cliente',
-                  onPressed: () => _remover(context),
+                const SizedBox(height: 16),
+                CampoComLabel(
+                  label: vm.editando ? 'Nova senha (opcional)' : 'Senha',
+                  campo: CampoTexto(
+                    controller: vm.senha,
+                    senha: true,
+                    validador: Validar.senhaNova(opcional: vm.editando),
+                  ),
                 ),
+                if (vm.erro != null) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    vm.erro!,
+                    style: Tipo.w(13, 500, cor: Cores.vermelhoTexto),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                BotaoPrimario(
+                  'Salvar',
+                  onPressed: () => _salvar(context),
+                  carregando: vm.salvando,
+                ),
+                if (vm.editando) ...[
+                  const SizedBox(height: 10.7),
+                  BotaoSecundario(
+                    'Remover cliente',
+                    onPressed: () => _remover(context),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

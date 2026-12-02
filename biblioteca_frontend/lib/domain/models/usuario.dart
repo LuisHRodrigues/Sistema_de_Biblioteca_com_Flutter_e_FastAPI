@@ -44,4 +44,14 @@ class Usuario {
     telefone: json['telefone'] as String?,
     matricula: json['matricula'] as String?,
   );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'nome': nome,
+    'email': email,
+    'tipo': tipo.name,
+    'cpf': cpf,
+    'telefone': telefone,
+    'matricula': matricula,
+  };
 }

@@ -23,6 +23,9 @@ class ApiClient {
   final http.Client _http;
   String? token;
 
+  /// Chamado quando a API recusa o token (expirado ou inválido).
+  void Function()? aoExpirarSessao;
+
   Map<String, String> get _cabecalhos => {
     'Content-Type': 'application/json',
     if (token != null) 'Authorization': 'Bearer $token',
@@ -73,6 +76,7 @@ class ApiClient {
     final texto = utf8.decode(resposta.bodyBytes);
     final corpo = texto.isEmpty ? null : jsonDecode(texto);
     if (resposta.statusCode >= 200 && resposta.statusCode < 300) return corpo;
+    if (resposta.statusCode == 401 && token != null) aoExpirarSessao?.call();
     throw _erro(resposta.statusCode, corpo);
   }
 

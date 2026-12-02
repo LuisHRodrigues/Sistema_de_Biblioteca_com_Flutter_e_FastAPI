@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/livro.dart';
 import '../../../core/theme/cores.dart';
@@ -7,17 +8,15 @@ import '../../../core/widgets/botoes.dart';
 import '../../../core/widgets/campo.dart';
 import '../../../core/widgets/estado.dart';
 import '../../../core/widgets/icones.dart';
+import '../../../core/validadores.dart';
 import '../view_models/cadastrar_livro_view_model.dart';
 
 class CadastrarLivroScreen extends StatelessWidget {
   const CadastrarLivroScreen({
     super.key,
-    required this.viewModel,
     required this.aoVerExemplares,
     required this.aoCadastrar,
   });
-
-  final CadastrarLivroViewModel viewModel;
 
   /// Link "Exemplares": escolher um livro do acervo para gerenciar os exemplares.
   final VoidCallback aoVerExemplares;
@@ -28,6 +27,7 @@ class CadastrarLivroScreen extends StatelessWidget {
   static const _alturaCampo = 47.3;
 
   Future<void> _salvar(BuildContext context) async {
+    final viewModel = context.read<CadastrarLivroViewModel>();
     final livro = await viewModel.salvar();
     if (livro != null && context.mounted) {
       avisar(context, 'Livro cadastrado');
@@ -37,7 +37,6 @@ class CadastrarLivroScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = viewModel;
     Widget campo(
       String label,
       TextEditingController c, {
@@ -45,6 +44,8 @@ class CadastrarLivroScreen extends StatelessWidget {
       TextInputType? teclado,
       Widget? ajuda,
       double espaco = 6.2,
+      FormFieldValidator<String>? validador,
+      bool mostrarErro = true,
     }) => CampoComLabel(
       label: label,
       espaco: espaco,
@@ -54,121 +55,140 @@ class CadastrarLivroScreen extends StatelessWidget {
         dica: dica,
         teclado: teclado,
         altura: _alturaCampo,
+        validador: validador,
+        mostrarErro: mostrarErro,
       ),
     );
     return SafeArea(
       bottom: false,
-      child: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) {
+      child: Consumer<CadastrarLivroViewModel>(
+        builder: (context, vm, _) {
           final valido = vm.isbnValido;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(24, 30.4, 24, 24),
-            children: [
-              Row(
-                children: [
-                  Text('Cadastrar livro', style: Tipo.tituloTela),
-                  const Spacer(),
-                  BotaoTexto(
-                    'Exemplares',
-                    onPressed: aoVerExemplares,
-                    estilo: Tipo.w(14, 600),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 22.7),
-              campo(
-                'ISBN',
-                vm.isbn,
-                teclado: TextInputType.number,
-                ajuda: Text(
-                  valido == null
-                      ? ' '
-                      : (valido ? 'ISBN válido' : 'ISBN inválido'),
-                  style: Tipo.w(
-                    13,
-                    400,
-                    cor: valido == false ? Cores.vermelhoTexto : Cores.texto,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16.4),
-              campo('Título', vm.titulo, espaco: 7.8),
-              const SizedBox(height: 12.6),
-              campo('Autor', vm.autor, espaco: 6.6),
-              const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: campo(
-                      'Editora',
-                      vm.editora,
-                      dica: 'Nome da editora',
-                      espaco: 5.9,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: campo(
-                      'Ano',
-                      vm.ano,
-                      teclado: TextInputType.number,
-                      espaco: 5.9,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12.7),
-              Container(
-                height: 58,
-                padding: const EdgeInsets.only(left: 15.3, right: 14.3),
-                decoration: BoxDecoration(
-                  color: Cores.superficie,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Cores.bordaCard),
-                ),
-                child: Row(
+          return Form(
+            key: vm.formKey,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 30.4, 24, 24),
+              children: [
+                Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        'Exemplares iniciais',
-                        style: Tipo.w(14, 400),
-                      ),
-                    ),
-                    _BotaoQuadrado(
-                      TipoIcone.menos,
-                      onTap: () => vm.mudarExemplares(-1),
-                    ),
-                    SizedBox(
-                      width: 39.7,
-                      child: Text(
-                        '${vm.exemplaresIniciais}',
-                        textAlign: TextAlign.center,
-                        style: Tipo.w(22.5, 600),
-                      ),
-                    ),
-                    _BotaoQuadrado(
-                      TipoIcone.mais,
-                      onTap: () => vm.mudarExemplares(1),
+                    Text('Cadastrar livro', style: Tipo.tituloTela),
+                    const Spacer(),
+                    BotaoTexto(
+                      'Exemplares',
+                      onPressed: aoVerExemplares,
+                      estilo: Tipo.w(14, 600),
                     ),
                   ],
                 ),
-              ),
-              if (vm.erro != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  vm.erro!,
-                  style: Tipo.w(13, 500, cor: Cores.vermelhoTexto),
+                const SizedBox(height: 22.7),
+                campo(
+                  'ISBN',
+                  vm.isbn,
+                  teclado: TextInputType.number,
+                  validador: Validar.isbn,
+                  // A linha de ajuda já diz se o ISBN é válido (como no design).
+                  mostrarErro: false,
+                  ajuda: Text(
+                    valido == null
+                        ? ' '
+                        : (valido ? 'ISBN válido' : 'ISBN inválido'),
+                    style: Tipo.w(
+                      13,
+                      400,
+                      cor: valido == false ? Cores.vermelhoTexto : Cores.texto,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16.4),
+                campo(
+                  'Título',
+                  vm.titulo,
+                  espaco: 7.8,
+                  validador: Validar.obrigatorio('o título'),
+                ),
+                const SizedBox(height: 12.6),
+                campo(
+                  'Autor',
+                  vm.autor,
+                  espaco: 6.6,
+                  validador: Validar.obrigatorio('o autor'),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: campo(
+                        'Editora',
+                        vm.editora,
+                        dica: 'Nome da editora',
+                        espaco: 5.9,
+                        validador: Validar.obrigatorio('a editora'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: campo(
+                        'Ano',
+                        vm.ano,
+                        teclado: TextInputType.number,
+                        espaco: 5.9,
+                        validador: Validar.ano,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12.7),
+                Container(
+                  height: 58,
+                  padding: const EdgeInsets.only(left: 15.3, right: 14.3),
+                  decoration: BoxDecoration(
+                    color: Cores.superficie,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Cores.bordaCard),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Exemplares iniciais',
+                          style: Tipo.w(14, 400),
+                        ),
+                      ),
+                      _BotaoQuadrado(
+                        TipoIcone.menos,
+                        onTap: () => vm.mudarExemplares(-1),
+                      ),
+                      SizedBox(
+                        width: 39.7,
+                        child: Text(
+                          '${vm.exemplaresIniciais}',
+                          textAlign: TextAlign.center,
+                          style: Tipo.w(22.5, 600),
+                        ),
+                      ),
+                      _BotaoQuadrado(
+                        TipoIcone.mais,
+                        onTap: () => vm.mudarExemplares(1),
+                      ),
+                    ],
+                  ),
+                ),
+                if (vm.erro != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    vm.erro!,
+                    style: Tipo.w(13, 500, cor: Cores.vermelhoTexto),
+                  ),
+                ],
+                const SizedBox(height: 12.7),
+                BotaoPrimario(
+                  'Salvar livro',
+                  onPressed: () => _salvar(context),
+                  carregando: vm.salvando,
                 ),
               ],
-              const SizedBox(height: 12.7),
-              BotaoPrimario(
-                'Salvar livro',
-                onPressed: () => _salvar(context),
-                carregando: vm.salvando,
-              ),
-            ],
+            ),
           );
         },
       ),

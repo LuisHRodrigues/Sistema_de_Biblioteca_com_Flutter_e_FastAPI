@@ -13,6 +13,9 @@ class LoginViewModel extends ChangeNotifier {
   final email = TextEditingController();
   final senha = TextEditingController();
 
+  /// Chave do Form da tela: `validate()` roda os validadores de cada campo.
+  final formKey = GlobalKey<FormState>();
+
   bool _carregando = false;
   String? _erro;
 
@@ -20,11 +23,7 @@ class LoginViewModel extends ChangeNotifier {
   String? get erro => _erro;
 
   Future<void> entrar() async {
-    if (email.text.trim().isEmpty || senha.text.isEmpty) {
-      _erro = 'Informe e-mail e senha';
-      notifyListeners();
-      return;
-    }
+    if (formKey.currentState?.validate() == false) return;
     _carregando = true;
     _erro = null;
     notifyListeners();

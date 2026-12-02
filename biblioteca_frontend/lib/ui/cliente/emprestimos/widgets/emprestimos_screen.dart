@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/emprestimo.dart';
 import '../../../core/formatadores.dart';
@@ -11,9 +12,7 @@ import '../../../core/widgets/estado.dart';
 import '../view_models/emprestimos_view_model.dart';
 
 class EmprestimosScreen extends StatefulWidget {
-  const EmprestimosScreen({super.key, required this.viewModel});
-
-  final EmprestimosViewModel viewModel;
+  const EmprestimosScreen({super.key});
 
   @override
   State<EmprestimosScreen> createState() => _EmprestimosScreenState();
@@ -23,22 +22,22 @@ class _EmprestimosScreenState extends State<EmprestimosScreen> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.carregar();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<EmprestimosViewModel>().carregar(),
+    );
   }
 
   Future<void> _renovar(Emprestimo e) async {
-    final mensagem = await widget.viewModel.renovar(e);
+    final mensagem = await context.read<EmprestimosViewModel>().renovar(e);
     if (mounted) avisar(context, mensagem);
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = widget.viewModel;
     return SafeArea(
       bottom: false,
-      child: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) {
+      child: Consumer<EmprestimosViewModel>(
+        builder: (context, vm, _) {
           final lista = vm.abertos;
           return RefreshIndicator(
             onRefresh: vm.carregar,
@@ -68,16 +67,20 @@ class _EmprestimosScreenState extends State<EmprestimosScreen> {
                     'Quando você pegar um livro no balcão, ele aparece aqui.',
                   )
                 else
-                  for (final (i, e) in lista.indexed) ...[
-                    if (i > 0) const SizedBox(height: 16.4),
-                    _CardEmprestimo(
-                      emprestimo: e,
+                  ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.zero,
+                    itemCount: lista.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 16.4),
+                    itemBuilder: (_, i) => _CardEmprestimo(
+                      emprestimo: lista[i],
                       indiceCapa: i,
                       maxRenovacoes: vm.regras.maxRenovacoes,
-                      renovando: vm.renovando(e.id),
-                      aoRenovar: () => _renovar(e),
+                      renovando: vm.renovando(lista[i].id),
+                      aoRenovar: () => _renovar(lista[i]),
                     ),
-                  ],
+                  ),
               ],
             ),
           );

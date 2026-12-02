@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/devolucao.dart';
 import '../../../core/formatadores.dart';
@@ -9,76 +10,74 @@ import '../../../core/widgets/borda_tracejada.dart';
 import '../../../core/widgets/campo.dart';
 import '../../../core/widgets/estado.dart';
 import '../../../core/widgets/icones.dart';
+import '../../../core/validadores.dart';
 import '../view_models/devolver_view_model.dart';
 
 class DevolverScreen extends StatelessWidget {
-  const DevolverScreen({
-    super.key,
-    required this.viewModel,
-    required this.lerComCamera,
-  });
-
-  final DevolverViewModel viewModel;
+  const DevolverScreen({super.key, required this.lerComCamera});
 
   /// Abre a câmera e devolve o código lido (ou null).
   final Future<String?> Function(BuildContext context) lerComCamera;
 
   Future<void> _ler(BuildContext context) async {
+    final viewModel = context.read<DevolverViewModel>();
     final codigo = await lerComCamera(context);
     if (codigo != null) await viewModel.registrar(codigo);
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = viewModel;
     return SafeArea(
       bottom: false,
-      child: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(24, 22.4, 24, 24),
-          children: [
-            Text('Registrar devolução', style: Tipo.tituloTela),
-            const SizedBox(height: 17.4),
-            GestureDetector(
-              onTap: () => _ler(context),
-              child: CaixaTracejada(
-                cor: Cores.bordaCampo,
-                child: Container(
-                  height: 136,
-                  color: Cores.superficie,
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 39),
-                      const Icone(TipoIcone.scanner, cor: Cores.iconeInativo),
-                      const SizedBox(height: 15),
-                      Text(
-                        'Aponte a câmera para o código do exemplar',
-                        style: Tipo.w(14, 400, cor: Cores.textoSecundario),
-                      ),
-                    ],
+      child: Consumer<DevolverViewModel>(
+        builder: (context, vm, _) => Form(
+          key: vm.formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 22.4, 24, 24),
+            children: [
+              Text('Registrar devolução', style: Tipo.tituloTela),
+              const SizedBox(height: 17.4),
+              GestureDetector(
+                onTap: () => _ler(context),
+                child: CaixaTracejada(
+                  cor: Cores.bordaCampo,
+                  child: Container(
+                    height: 136,
+                    color: Cores.superficie,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 39),
+                        const Icone(TipoIcone.scanner, cor: Cores.iconeInativo),
+                        const SizedBox(height: 15),
+                        Text(
+                          'Aponte a câmera para o código do exemplar',
+                          style: Tipo.w(14, 400, cor: Cores.textoSecundario),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 14.3),
-            Text('Ou digite o código', style: Tipo.label),
-            const SizedBox(height: 8.3),
-            CampoTexto(
-              controller: vm.codigo,
-              altura: 52,
-              maiusculas: true,
-              acao: TextInputAction.done,
-              aoEnviar: (_) => vm.registrar(),
-            ),
-            const SizedBox(height: 14.7),
-            if (vm.registrando)
-              const EstadoCarregando()
-            else if (vm.erro != null)
-              EstadoErro(vm.erro!)
-            else if (vm.resultado != null)
-              _Resultado(devolucao: vm.resultado!),
-          ],
+              const SizedBox(height: 14.3),
+              Text('Ou digite o código', style: Tipo.label),
+              const SizedBox(height: 8.3),
+              CampoTexto(
+                controller: vm.codigo,
+                validador: Validar.codigoExemplar,
+                altura: 52,
+                maiusculas: true,
+                acao: TextInputAction.done,
+                aoEnviar: (_) => vm.registrar(),
+              ),
+              const SizedBox(height: 14.7),
+              if (vm.registrando)
+                const EstadoCarregando()
+              else if (vm.erro != null)
+                EstadoErro(vm.erro!)
+              else if (vm.resultado != null)
+                _Resultado(devolucao: vm.resultado!),
+            ],
+          ),
         ),
       ),
     );

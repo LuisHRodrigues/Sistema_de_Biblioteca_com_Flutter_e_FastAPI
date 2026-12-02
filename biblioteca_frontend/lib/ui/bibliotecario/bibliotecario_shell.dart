@@ -10,7 +10,6 @@ import '../../domain/models/usuario.dart';
 import '../cliente/acervo/view_models/acervo_view_model.dart';
 import '../cliente/acervo/widgets/acervo_screen.dart';
 import '../core/sessao/sessao_view_model.dart';
-import '../core/widgets/com_view_model.dart';
 import '../core/widgets/shell_com_abas.dart';
 import '../core/widgets/voltar.dart';
 import 'bibliotecario_itens.dart';
@@ -33,30 +32,17 @@ import 'inicio/widgets/inicio_screen.dart';
 export 'bibliotecario_itens.dart';
 
 /// Área do bibliotecário: Início, Emprestar, Devolver, Acervo e Clientes.
-class BibliotecarioShell extends StatefulWidget {
+class BibliotecarioShell extends StatelessWidget {
   const BibliotecarioShell({super.key});
 
-  @override
-  State<BibliotecarioShell> createState() => _BibliotecarioShellState();
-}
-
-class _BibliotecarioShellState extends State<BibliotecarioShell> {
-  final _abas = ControladorAbas();
-
-  @override
-  void dispose() {
-    _abas.dispose();
-    super.dispose();
-  }
-
-  Future<ClienteResumo?> _escolherCliente(BuildContext context) =>
+  /// Abre a lista de clientes para escolher um; devolve o escolhido com pop.
+  static Future<ClienteResumo?> _escolherCliente(BuildContext context) =>
       Navigator.of(context).push<ClienteResumo>(
         MaterialPageRoute(
-          builder: (_) => ComViewModel(
-            criar: (ctx) =>
+          builder: (_) => ChangeNotifierProvider(
+            create: (ctx) =>
                 ClientesViewModel(clientes: ctx.read<ClienteRepository>()),
-            builder: (ctx, vm) => ClientesScreen(
-              viewModel: vm,
+            builder: (ctx, _) => ClientesScreen(
               modoSelecao: true,
               aoAbrirCliente: (c) => Navigator.of(ctx).pop(c),
             ),
@@ -64,53 +50,58 @@ class _BibliotecarioShellState extends State<BibliotecarioShell> {
         ),
       );
 
-  Future<void> _abrirFormCliente(
-    BuildContext context,
-    ClientesViewModel lista, [
+  static Future<void> _abrirFormCliente(
+    BuildContext context, [
     Usuario? cliente,
   ]) async {
+    final lista = context.read<ClientesViewModel>();
     final mudou = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => ComViewModel(
-          criar: (ctx) => ClienteFormViewModel(
+        builder: (_) => ChangeNotifierProvider(
+          create: (ctx) => ClienteFormViewModel(
             clientes: ctx.read<ClienteRepository>(),
             cliente: cliente,
           ),
-          builder: (_, vm) => ClienteFormScreen(viewModel: vm),
+          child: const ClienteFormScreen(),
         ),
       ),
     );
     if (mudou == true) await lista.carregar();
   }
 
-  void _abrirExemplares(BuildContext context, Livro livro, int indiceCapa) {
+  static void _abrirExemplares(
+    BuildContext context,
+    Livro livro,
+    int indiceCapa,
+  ) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ComViewModel(
-          criar: (ctx) => ExemplaresViewModel(
+        builder: (_) => ChangeNotifierProvider(
+          create: (ctx) => ExemplaresViewModel(
             acervo: ctx.read<AcervoRepository>(),
             livro: livro,
           ),
-          builder: (_, vm) =>
-              ExemplaresScreen(viewModel: vm, indiceCapa: indiceCapa),
+          child: ExemplaresScreen(indiceCapa: indiceCapa),
         ),
       ),
     );
   }
 
-  void _escolherLivro(BuildContext context) {
+  static void _escolherLivro(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
-          body: ComViewModel(
-            criar: (ctx) =>
+          body: ChangeNotifierProvider(
+            create: (ctx) =>
                 AcervoViewModel(acervo: ctx.read<AcervoRepository>()),
-            builder: (ctx, vm) => AcervoScreen(
-              viewModel: vm,
+            builder: (ctx, _) => AcervoScreen(
               titulo: 'Exemplares',
               voltar: const BotaoVoltar(),
-              aoAbrirLivro: (livro) =>
-                  _abrirExemplares(ctx, livro, vm.indiceDe(livro)),
+              aoAbrirLivro: (livro) => _abrirExemplares(
+                ctx,
+                livro,
+                ctx.read<AcervoViewModel>().indiceDe(livro),
+              ),
             ),
           ),
         ),
@@ -124,54 +115,52 @@ class _BibliotecarioShellState extends State<BibliotecarioShell> {
       itens: itensBibliotecario,
       recuoIndicador: 3,
       centroIcones: 23.6,
-      controlador: _abas,
       abas: [
-        (_) => ComViewModel(
-          criar: (ctx) => InicioViewModel(
+        (_) => ChangeNotifierProvider(
+          create: (ctx) => InicioViewModel(
             sessao: ctx.read<SessaoViewModel>(),
             emprestimos: ctx.read<EmprestimoRepository>(),
           ),
-          builder: (_, vm) => InicioScreen(
-            viewModel: vm,
-            aoNovoEmprestimo: () => _abas.ir(AbaBibliotecario.emprestar),
-            aoRegistrarDevolucao: () => _abas.ir(AbaBibliotecario.devolver),
+          builder: (ctx, _) => InicioScreen(
+            aoNovoEmprestimo: () =>
+                DefaultTabController.of(ctx)
+                    .animateTo(AbaBibliotecario.emprestar),
+            aoRegistrarDevolucao: () =>
+                DefaultTabController.of(ctx)
+                    .animateTo(AbaBibliotecario.devolver),
           ),
         ),
-        (_) => ComViewModel(
-          criar: (ctx) => EmprestarViewModel(
+        (_) => ChangeNotifierProvider(
+          create: (ctx) => EmprestarViewModel(
             acervo: ctx.read<AcervoRepository>(),
             emprestimos: ctx.read<EmprestimoRepository>(),
           ),
-          builder: (_, vm) =>
-              EmprestarScreen(viewModel: vm, escolherCliente: _escolherCliente),
+          child: const EmprestarScreen(escolherCliente: _escolherCliente),
         ),
-        (_) => ComViewModel(
-          criar: (ctx) =>
+        (_) => ChangeNotifierProvider(
+          create: (ctx) =>
               DevolverViewModel(emprestimos: ctx.read<EmprestimoRepository>()),
-          builder: (_, vm) => DevolverScreen(
-            viewModel: vm,
+          child: DevolverScreen(
             lerComCamera: (ctx) =>
                 Navigator.of(ctx, rootNavigator: true).push<String>(
                   MaterialPageRoute(builder: (_) => const LeitorCodigoScreen()),
                 ),
           ),
         ),
-        (_) => ComViewModel(
-          criar: (ctx) =>
+        (_) => ChangeNotifierProvider(
+          create: (ctx) =>
               CadastrarLivroViewModel(acervo: ctx.read<AcervoRepository>()),
-          builder: (ctx, vm) => CadastrarLivroScreen(
-            viewModel: vm,
+          builder: (ctx, _) => CadastrarLivroScreen(
             aoVerExemplares: () => _escolherLivro(ctx),
             aoCadastrar: (livro) => _abrirExemplares(ctx, livro, 0),
           ),
         ),
-        (_) => ComViewModel(
-          criar: (ctx) =>
+        (_) => ChangeNotifierProvider(
+          create: (ctx) =>
               ClientesViewModel(clientes: ctx.read<ClienteRepository>()),
-          builder: (ctx, vm) => ClientesScreen(
-            viewModel: vm,
-            aoNovoCliente: () => _abrirFormCliente(ctx, vm),
-            aoAbrirCliente: (c) => _abrirFormCliente(ctx, vm, c.cliente),
+          builder: (ctx, _) => ClientesScreen(
+            aoNovoCliente: () => _abrirFormCliente(ctx),
+            aoAbrirCliente: (c) => _abrirFormCliente(ctx, c.cliente),
           ),
         ),
       ],

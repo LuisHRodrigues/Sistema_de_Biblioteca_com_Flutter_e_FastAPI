@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/emprestimo.dart';
 import '../../../../domain/models/multa.dart';
@@ -24,9 +25,7 @@ Etiqueta etiquetaHistorico(Emprestimo e) {
 }
 
 class ContaScreen extends StatefulWidget {
-  const ContaScreen({super.key, required this.viewModel});
-
-  final ContaViewModel viewModel;
+  const ContaScreen({super.key});
 
   @override
   State<ContaScreen> createState() => _ContaScreenState();
@@ -36,7 +35,9 @@ class _ContaScreenState extends State<ContaScreen> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.carregar();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<ContaViewModel>().carregar(),
+    );
   }
 
   void _comoRegularizar(Multa multa) {
@@ -59,12 +60,10 @@ class _ContaScreenState extends State<ContaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final vm = widget.viewModel;
     return SafeArea(
       bottom: false,
-      child: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) {
+      child: Consumer<ContaViewModel>(
+        builder: (context, vm, _) {
           final usuario = vm.usuario;
           return RefreshIndicator(
             onRefresh: vm.carregar,

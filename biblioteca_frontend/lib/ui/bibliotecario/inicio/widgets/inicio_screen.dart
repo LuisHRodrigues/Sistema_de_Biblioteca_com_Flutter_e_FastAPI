@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/emprestimo.dart';
 import '../../../core/formatadores.dart';
@@ -12,13 +13,11 @@ import '../view_models/inicio_view_model.dart';
 class InicioScreen extends StatefulWidget {
   const InicioScreen({
     super.key,
-    required this.viewModel,
     required this.aoNovoEmprestimo,
     required this.aoRegistrarDevolucao,
     this.agora,
   });
 
-  final InicioViewModel viewModel;
   final VoidCallback aoNovoEmprestimo;
   final VoidCallback aoRegistrarDevolucao;
 
@@ -33,17 +32,17 @@ class _InicioScreenState extends State<InicioScreen> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.carregar();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<InicioViewModel>().carregar(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = widget.viewModel;
     return SafeArea(
       bottom: false,
-      child: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) {
+      child: Consumer<InicioViewModel>(
+        builder: (context, vm, _) {
           final usuario = vm.usuario;
           final painel = vm.painel;
           return RefreshIndicator(

@@ -22,6 +22,9 @@ class ClienteFormViewModel extends ChangeNotifier {
   final telefone = TextEditingController();
   final senha = TextEditingController();
 
+  /// Chave do Form da tela: `validate()` roda os validadores de cada campo.
+  final formKey = GlobalKey<FormState>();
+
   bool _salvando = false;
   String? _erro;
 
@@ -31,15 +34,7 @@ class ClienteFormViewModel extends ChangeNotifier {
 
   /// Devolve true se salvou.
   Future<bool> salvar() async {
-    if (nome.text.trim().isEmpty ||
-        email.text.trim().isEmpty ||
-        (!editando && senha.text.length < 6)) {
-      _erro = editando
-          ? 'Preencha nome e e-mail'
-          : 'Preencha todos os campos (senha com 6 ou mais caracteres)';
-      notifyListeners();
-      return false;
-    }
+    if (formKey.currentState?.validate() == false) return false;
     return _executar(() async {
       if (editando) {
         await _clientes.atualizar(

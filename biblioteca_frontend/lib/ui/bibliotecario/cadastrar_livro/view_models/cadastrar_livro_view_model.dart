@@ -19,6 +19,9 @@ class CadastrarLivroViewModel extends ChangeNotifier {
   final editora = TextEditingController();
   final ano = TextEditingController();
 
+  /// Chave do Form da tela: `validate()` roda os validadores de cada campo.
+  final formKey = GlobalKey<FormState>();
+
   int _exemplaresIniciais = 1;
   bool _salvando = false;
   String? _erro;
@@ -38,20 +41,11 @@ class CadastrarLivroViewModel extends ChangeNotifier {
 
   /// Devolve o livro cadastrado, ou null se deu erro (a mensagem fica em [erro]).
   Future<Livro?> salvar() async {
+    if (formKey.currentState?.validate() == false) return null;
     final anoNumero = int.tryParse(ano.text.trim());
-    if (isbnValido != true) {
-      _erro = 'Confira o ISBN';
-    } else if ([titulo, autor, editora].any((c) => c.text.trim().isEmpty) ||
-        anoNumero == null) {
-      _erro = 'Preencha título, autor, editora e ano';
-    } else {
-      _erro = null;
-    }
-    if (_erro != null) {
-      notifyListeners();
-      return null;
-    }
+    if (anoNumero == null) return null;
     _salvando = true;
+    _erro = null;
     notifyListeners();
     try {
       final livro = await _acervo.cadastrarLivro(
@@ -59,7 +53,7 @@ class CadastrarLivroViewModel extends ChangeNotifier {
         titulo: titulo.text.trim(),
         autor: autor.text.trim(),
         editora: editora.text.trim(),
-        ano: anoNumero!,
+        ano: anoNumero,
       );
       for (var i = 0; i < _exemplaresIniciais; i++) {
         await _acervo.adicionarExemplar(livro.isbn);

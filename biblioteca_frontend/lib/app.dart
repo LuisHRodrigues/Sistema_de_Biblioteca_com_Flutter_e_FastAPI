@@ -7,6 +7,7 @@ import 'data/repositories/cliente_repository.dart';
 import 'data/repositories/emprestimo_repository.dart';
 import 'data/repositories/multa_repository.dart';
 import 'data/repositories/reserva_repository.dart';
+import 'data/repositories/sessao_repository.dart';
 import 'data/services/api_client.dart';
 import 'domain/models/usuario.dart';
 import 'ui/auth/login/view_models/login_view_model.dart';
@@ -17,7 +18,6 @@ import 'ui/bibliotecario/bibliotecario_shell.dart';
 import 'ui/cliente/cliente_shell.dart';
 import 'ui/core/sessao/sessao_view_model.dart';
 import 'ui/core/theme/tema.dart';
-import 'ui/core/widgets/com_view_model.dart';
 
 /// Monta as dependências (camada de dados) e o app.
 class BibliotecaApp extends StatelessWidget {
@@ -29,7 +29,10 @@ class BibliotecaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<AuthRepository>(create: (_) => AuthRepositoryApi(api)),
+        Provider<SessaoRepository>(create: (_) => SessaoRepositoryPrefs()),
+        Provider<AuthRepository>(
+          create: (ctx) => AuthRepositoryApi(api, ctx.read<SessaoRepository>()),
+        ),
         Provider<AcervoRepository>(create: (_) => AcervoRepositoryApi(api)),
         Provider<EmprestimoRepository>(
           create: (_) => EmprestimoRepositoryApi(api),
@@ -38,7 +41,14 @@ class BibliotecaApp extends StatelessWidget {
         Provider<MultaRepository>(create: (_) => MultaRepositoryApi(api)),
         Provider<ClienteRepository>(create: (_) => ClienteRepositoryApi(api)),
         ChangeNotifierProvider(
-          create: (ctx) => SessaoViewModel(ctx.read<AuthRepository>()),
+          // Abre já logado se houver sessão salva no aparelho.
+          create: (ctx) {
+            final sessao = SessaoViewModel(ctx.read<AuthRepository>());
+            // Token expirado: volta para o login.
+            api.aoExpirarSessao = sessao.sair;
+            return sessao..restaurar();
+          },
+          lazy: false,
         ),
       ],
       child: MaterialApp(
@@ -57,21 +67,21 @@ class _Raiz extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final usuario = context.watch<SessaoViewModel>().usuario;
-    return switch (usuario?.tipo) {
-      null => ComViewModel(
-        criar: (ctx) => LoginViewModel(
+    final sessao = context.watch<SessaoViewModel>();
+    if (sessao.restaurando) return const Scaffold();
+    return switch (sessao.usuario?.tipo) {
+      null => ChangeNotifierProvider(
+        create: (ctx) => LoginViewModel(
           auth: ctx.read<AuthRepository>(),
           sessao: ctx.read<SessaoViewModel>(),
         ),
-        builder: (ctx, vm) => LoginScreen(
-          viewModel: vm,
+        builder: (ctx, _) => LoginScreen(
           aoEsquecerSenha: () => Navigator.of(ctx).push(
             MaterialPageRoute<void>(
-              builder: (_) => ComViewModel(
-                criar: (c) =>
+              builder: (_) => ChangeNotifierProvider(
+                create: (c) =>
                     RecuperarSenhaViewModel(auth: c.read<AuthRepository>()),
-                builder: (_, rvm) => RecuperarSenhaScreen(viewModel: rvm),
+                child: const RecuperarSenhaScreen(),
               ),
             ),
           ),

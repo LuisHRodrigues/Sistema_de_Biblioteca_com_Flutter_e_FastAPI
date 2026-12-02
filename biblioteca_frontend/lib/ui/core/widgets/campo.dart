@@ -4,6 +4,10 @@ import '../theme/cores.dart';
 import '../theme/tipografia.dart';
 
 /// Campo de texto com borda, no estilo do design (sem label).
+///
+/// É um [FormField]: dentro de um [Form], o [validador] roda no
+/// `formKey.currentState!.validate()` e a mensagem aparece embaixo do campo,
+/// com a borda em vermelho. Sem erro, o visual é o mesmo do design.
 class CampoTexto extends StatelessWidget {
   const CampoTexto({
     super.key,
@@ -17,6 +21,8 @@ class CampoTexto extends StatelessWidget {
     this.prefixo,
     this.altura = 50,
     this.maiusculas = false,
+    this.validador,
+    this.mostrarErro = true,
   });
 
   final TextEditingController controller;
@@ -29,39 +35,66 @@ class CampoTexto extends StatelessWidget {
   final Widget? prefixo;
   final double altura;
   final bool maiusculas;
+  final FormFieldValidator<String>? validador;
+
+  /// false quando a tela já mostra a mensagem em outro lugar (só a borda fica vermelha).
+  final bool mostrarErro;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: altura,
-      decoration: BoxDecoration(
-        color: Cores.superficie,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Cores.bordaCampo),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 13.7),
-      child: Row(
+    return FormField<String>(
+      validator: validador == null ? null : (_) => validador!(controller.text),
+      builder: (estado) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          ?prefixo,
-          Expanded(
-            child: TextField(
-              controller: controller,
-              obscureText: senha,
-              keyboardType: teclado,
-              textInputAction: acao,
-              onSubmitted: aoEnviar,
-              onChanged: aoMudar,
-              textCapitalization: maiusculas
-                  ? TextCapitalization.characters
-                  : TextCapitalization.none,
-              style: Tipo.corpo,
-              cursorHeight: 20,
-              decoration: InputDecoration.collapsed(
-                hintText: dica,
-                hintStyle: Tipo.corpoSecundario,
+          Container(
+            height: altura,
+            decoration: BoxDecoration(
+              color: Cores.superficie,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: estado.hasError ? Cores.vermelhoTexto : Cores.bordaCampo,
               ),
             ),
+            padding: const EdgeInsets.symmetric(horizontal: 13.7),
+            child: Row(
+              children: [
+                ?prefixo,
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    obscureText: senha,
+                    keyboardType: teclado,
+                    textInputAction: acao,
+                    onSubmitted: aoEnviar,
+                    onChanged: (valor) {
+                      // Depois do primeiro erro, revalida enquanto digita.
+                      if (estado.hasError) estado.validate();
+                      aoMudar?.call(valor);
+                    },
+                    textCapitalization: maiusculas
+                        ? TextCapitalization.characters
+                        : TextCapitalization.none,
+                    style: Tipo.corpo,
+                    cursorHeight: 20,
+                    decoration: InputDecoration.collapsed(
+                      hintText: dica,
+                      hintStyle: Tipo.corpoSecundario,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
+          if (estado.hasError && mostrarErro)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                estado.errorText!,
+                style: Tipo.w(12.5, 500, cor: Cores.vermelhoTexto),
+              ),
+            ),
         ],
       ),
     );

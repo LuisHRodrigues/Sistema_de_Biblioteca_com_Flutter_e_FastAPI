@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/livro.dart';
 import '../../../core/theme/cores.dart';
@@ -12,14 +13,12 @@ import 'livro_card.dart';
 class AcervoScreen extends StatefulWidget {
   const AcervoScreen({
     super.key,
-    required this.viewModel,
     required this.aoAbrirLivro,
     this.titulo = 'Acervo',
     this.saudacao,
     this.voltar,
   });
 
-  final AcervoViewModel viewModel;
   final ValueChanged<Livro> aoAbrirLivro;
   final String titulo;
 
@@ -37,17 +36,17 @@ class _AcervoScreenState extends State<AcervoScreen> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.carregar();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<AcervoViewModel>().carregar(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = widget.viewModel;
     return SafeArea(
       bottom: false,
-      child: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) {
+      child: Consumer<AcervoViewModel>(
+        builder: (context, vm, _) {
           final livros = vm.livros;
           return RefreshIndicator(
             onRefresh: vm.carregar,

@@ -14,6 +14,7 @@ import 'package:biblioteca_frontend/ui/bibliotecario/inicio/widgets/inicio_scree
 import 'package:biblioteca_frontend/ui/core/sessao/sessao_view_model.dart';
 import 'package:biblioteca_frontend/ui/core/widgets/shell_com_abas.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
@@ -23,7 +24,7 @@ Widget shellBib(int indice, WidgetBuilder pagina) => ShellComAbas(
   itens: itensBibliotecario,
   recuoIndicador: 3,
   centroIcones: 23.6,
-  controlador: ControladorAbas()..ir(indice),
+  abaInicial: indice,
   abas: [
     for (var i = 0; i < 5; i++) i == indice ? pagina : (_) => const SizedBox(),
   ],
@@ -41,11 +42,13 @@ void main() {
       tester,
       shellBib(
         0,
-        (_) => InicioScreen(
-          viewModel: vm,
-          aoNovoEmprestimo: () {},
-          aoRegistrarDevolucao: () {},
-          agora: DateTime(2026, 11, 27, 9),
+        (_) => ChangeNotifierProvider.value(
+          value: vm,
+          child: InicioScreen(
+            aoNovoEmprestimo: () {},
+            aoRegistrarDevolucao: () {},
+            agora: DateTime(2026, 11, 27, 9),
+          ),
         ),
       ),
       '08_inicio',
@@ -65,8 +68,10 @@ void main() {
       tester,
       shellBib(
         1,
-        (_) =>
-            EmprestarScreen(viewModel: vm, escolherCliente: (_) async => null),
+        (_) => ChangeNotifierProvider.value(
+          value: vm,
+          child: EmprestarScreen(escolherCliente: (_) async => null),
+        ),
       ),
       '09_emprestar',
     );
@@ -78,10 +83,9 @@ void main() {
       tester,
       shellBib(
         4,
-        (_) => ClientesScreen(
-          viewModel: vm,
-          aoAbrirCliente: (_) {},
-          aoNovoCliente: () {},
+        (_) => ChangeNotifierProvider.value(
+          value: vm,
+          child: ClientesScreen(aoAbrirCliente: (_) {}, aoNovoCliente: () {}),
         ),
       ),
       '13_clientes',
@@ -97,7 +101,10 @@ void main() {
       tester,
       shellBib(
         2,
-        (_) => DevolverScreen(viewModel: vm, lerComCamera: (_) async => null),
+        (_) => ChangeNotifierProvider.value(
+          value: vm,
+          child: DevolverScreen(lerComCamera: (_) async => null),
+        ),
       ),
       '10_devolver',
     );
@@ -114,10 +121,12 @@ void main() {
       tester,
       shellBib(
         3,
-        (_) => CadastrarLivroScreen(
-          viewModel: vm,
-          aoVerExemplares: () {},
-          aoCadastrar: (_) {},
+        (_) => ChangeNotifierProvider.value(
+          value: vm,
+          child: CadastrarLivroScreen(
+            aoVerExemplares: () {},
+            aoCadastrar: (_) {},
+          ),
         ),
       ),
       '11_cadastrar_livro',
@@ -131,7 +140,13 @@ void main() {
     );
     await capturarTela(
       tester,
-      shellBib(3, (_) => ExemplaresScreen(viewModel: vm, indiceCapa: 0)),
+      shellBib(
+        3,
+        (_) => ChangeNotifierProvider.value(
+          value: vm,
+          child: ExemplaresScreen(indiceCapa: 0),
+        ),
+      ),
       '12_exemplares',
     );
   });

@@ -1,6 +1,7 @@
 import 'package:biblioteca_frontend/ui/auth/recuperar_senha/view_models/recuperar_senha_view_model.dart';
 import 'package:biblioteca_frontend/ui/auth/recuperar_senha/widgets/recuperar_senha_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import 'fakes.dart';
 import 'harness.dart';
@@ -11,7 +12,7 @@ void main() {
     vm.email.text = 'luis@email.com';
     await capturarTela(
       tester,
-      RecuperarSenhaScreen(viewModel: vm),
+      ChangeNotifierProvider.value(value: vm, child: RecuperarSenhaScreen()),
       '02_recuperar_senha',
     );
   });

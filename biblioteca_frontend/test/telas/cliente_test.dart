@@ -13,6 +13,7 @@ import 'package:biblioteca_frontend/ui/cliente/reservas/view_models/reservas_vie
 import 'package:biblioteca_frontend/ui/cliente/reservas/widgets/reservas_screen.dart';
 import 'package:biblioteca_frontend/ui/core/widgets/shell_com_abas.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
@@ -23,7 +24,7 @@ Widget shellCliente(int indice, WidgetBuilder pagina) => ShellComAbas(
   itens: itensCliente,
   recuoIndicador: 9,
   centroIcones: 22.0,
-  controlador: ControladorAbas()..ir(indice),
+  abaInicial: indice,
   abas: [
     for (var i = 0; i < 4; i++) i == indice ? pagina : (_) => const SizedBox(),
   ],
@@ -36,10 +37,9 @@ void main() {
       tester,
       shellCliente(
         0,
-        (_) => AcervoScreen(
-          viewModel: vm,
-          saudacao: 'Olá, Luis',
-          aoAbrirLivro: (_) {},
+        (_) => ChangeNotifierProvider.value(
+          value: vm,
+          child: AcervoScreen(saudacao: 'Olá, Luis', aoAbrirLivro: (_) {}),
         ),
       ),
       '03_acervo',
@@ -54,7 +54,13 @@ void main() {
     );
     await capturarTela(
       tester,
-      shellCliente(0, (_) => LivroScreen(viewModel: vm, indiceCapa: 0)),
+      shellCliente(
+        0,
+        (_) => ChangeNotifierProvider.value(
+          value: vm,
+          child: LivroScreen(indiceCapa: 0),
+        ),
+      ),
       '04_livro',
     );
   });
@@ -63,7 +69,10 @@ void main() {
     final vm = ReservasViewModel(reservas: ReservaFake(reservasDesign));
     await capturarTela(
       tester,
-      shellCliente(1, (_) => ReservasScreen(viewModel: vm)),
+      shellCliente(
+        1,
+        (_) => ChangeNotifierProvider.value(value: vm, child: ReservasScreen()),
+      ),
       '05_reservas',
     );
   });
@@ -74,7 +83,11 @@ void main() {
     );
     await capturarTela(
       tester,
-      shellCliente(2, (_) => EmprestimosScreen(viewModel: vm)),
+      shellCliente(
+        2,
+        (_) =>
+            ChangeNotifierProvider.value(value: vm, child: EmprestimosScreen()),
+      ),
       '06_emprestimos',
     );
   });
@@ -97,7 +110,10 @@ void main() {
     );
     await capturarTela(
       tester,
-      shellCliente(3, (_) => ContaScreen(viewModel: vm)),
+      shellCliente(
+        3,
+        (_) => ChangeNotifierProvider.value(value: vm, child: ContaScreen()),
+      ),
       '07_conta',
     );
   });

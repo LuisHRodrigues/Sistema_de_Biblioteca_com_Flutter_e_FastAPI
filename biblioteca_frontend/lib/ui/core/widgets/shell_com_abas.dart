@@ -2,42 +2,64 @@ import 'package:material_ui/material_ui.dart';
 
 import 'barra_navegacao.dart';
 
-/// Scaffold com barra inferior. Cada aba tem sua própria pilha de navegação,
-/// assim a barra continua visível ao abrir um detalhe (ex.: livro dentro do Acervo).
-class ShellComAbas extends StatefulWidget {
+/// Scaffold com abas na parte de baixo (DefaultTabController + TabBarView).
+///
+/// Cada aba tem sua própria pilha de navegação, assim a barra continua
+/// visível ao abrir um detalhe (ex.: livro dentro do Acervo). As abas não
+/// deslizam com o dedo: a troca é só pela barra, como no design.
+///
+/// Qualquer tela dentro do shell pode trocar de aba com
+/// `DefaultTabController.of(context).animateTo(i)`.
+class ShellComAbas extends StatelessWidget {
   const ShellComAbas({
     super.key,
     required this.itens,
     required this.abas,
     required this.recuoIndicador,
     required this.centroIcones,
-    this.controlador,
+    this.abaInicial = 0,
   });
 
   final List<ItemNavegacao> itens;
   final List<WidgetBuilder> abas;
   final double recuoIndicador;
   final double centroIcones;
-  final ControladorAbas? controlador;
+  final int abaInicial;
 
   @override
-  State<ShellComAbas> createState() => _ShellComAbasState();
-}
-
-/// Permite que uma tela troque de aba (ex.: "Novo empréstimo" no Início).
-class ControladorAbas extends ChangeNotifier {
-  int _indice = 0;
-  int get indice => _indice;
-
-  void ir(int indice) {
-    _indice = indice;
-    notifyListeners();
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: abas.length,
+      initialIndex: abaInicial,
+      animationDuration: Duration.zero,
+      child: _Abas(
+        itens: itens,
+        abas: abas,
+        recuoIndicador: recuoIndicador,
+        centroIcones: centroIcones,
+      ),
+    );
   }
 }
 
-class _ShellComAbasState extends State<ShellComAbas> {
-  late final ControladorAbas _controlador =
-      widget.controlador ?? ControladorAbas();
+class _Abas extends StatefulWidget {
+  const _Abas({
+    required this.itens,
+    required this.abas,
+    required this.recuoIndicador,
+    required this.centroIcones,
+  });
+
+  final List<ItemNavegacao> itens;
+  final List<WidgetBuilder> abas;
+  final double recuoIndicador;
+  final double centroIcones;
+
+  @override
+  State<_Abas> createState() => _AbasState();
+}
+
+class _AbasState extends State<_Abas> {
   late final _navegadores = List.generate(
     widget.abas.length,
     (_) => GlobalKey<NavigatorState>(),
@@ -45,46 +67,71 @@ class _ShellComAbasState extends State<ShellComAbas> {
 
   @override
   Widget build(BuildContext context) {
+    final abas = DefaultTabController.of(context);
     return ListenableBuilder(
-      listenable: _controlador,
+      listenable: abas,
       builder: (context, _) => PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
-          final nav = _navegadores[_controlador.indice].currentState;
+          final nav = _navegadores[abas.index].currentState;
           if (nav != null && nav.canPop()) {
             nav.pop();
-          } else if (_controlador.indice != 0) {
-            _controlador.ir(0);
+          } else if (abas.index != 0) {
+            abas.animateTo(0);
           }
         },
         child: Scaffold(
-          body: IndexedStack(
-            index: _controlador.indice,
+          body: TabBarView(
+            physics: const NeverScrollableScrollPhysics(),
             children: [
               for (final (i, aba) in widget.abas.indexed)
-                Navigator(
-                  key: _navegadores[i],
-                  onGenerateRoute: (_) => MaterialPageRoute(builder: aba),
+                _ManterViva(
+                  child: Navigator(
+                    key: _navegadores[i],
+                    onGenerateRoute: (_) => MaterialPageRoute(builder: aba),
+                  ),
                 ),
             ],
           ),
           bottomNavigationBar: BarraNavegacao(
             itens: widget.itens,
-            indice: _controlador.indice,
+            indice: abas.index,
             recuoIndicador: widget.recuoIndicador,
             centroIcones: widget.centroIcones,
             aoSelecionar: (i) {
-              if (i == _controlador.indice) {
+              if (i == abas.index) {
                 // Tocar na aba atual volta para a raiz dela.
                 _navegadores[i].currentState?.popUntil((r) => r.isFirst);
               } else {
-                _controlador.ir(i);
+                abas.animateTo(i);
               }
             },
           ),
         ),
       ),
     );
+  }
+}
+
+/// Mantém o estado da aba (lista carregada, rolagem, pilha) ao trocar de aba.
+class _ManterViva extends StatefulWidget {
+  const _ManterViva({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ManterViva> createState() => _ManterVivaState();
+}
+
+class _ManterVivaState extends State<_ManterViva>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

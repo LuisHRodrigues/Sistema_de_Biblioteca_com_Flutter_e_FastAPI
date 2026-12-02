@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/cliente_resumo.dart';
 import '../../../core/formatadores.dart';
@@ -13,13 +14,7 @@ import '../../clientes/widgets/cliente_card.dart';
 import '../view_models/emprestar_view_model.dart';
 
 class EmprestarScreen extends StatefulWidget {
-  const EmprestarScreen({
-    super.key,
-    required this.viewModel,
-    required this.escolherCliente,
-  });
-
-  final EmprestarViewModel viewModel;
+  const EmprestarScreen({super.key, required this.escolherCliente});
 
   /// Abre a lista de clientes e devolve o escolhido.
   final Future<ClienteResumo?> Function(BuildContext context) escolherCliente;
@@ -32,27 +27,28 @@ class _EmprestarScreenState extends State<EmprestarScreen> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.iniciar();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<EmprestarViewModel>().iniciar(),
+    );
   }
 
   Future<void> _escolher() async {
+    final vm = context.read<EmprestarViewModel>();
     final c = await widget.escolherCliente(context);
-    if (c != null) widget.viewModel.escolherCliente(c);
+    if (c != null) vm.escolherCliente(c);
   }
 
   Future<void> _confirmar() async {
-    final mensagem = await widget.viewModel.confirmar();
+    final mensagem = await context.read<EmprestarViewModel>().confirmar();
     if (mounted) avisar(context, mensagem);
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = widget.viewModel;
     return SafeArea(
       bottom: false,
-      child: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) {
+      child: Consumer<EmprestarViewModel>(
+        builder: (context, vm, _) {
           final cliente = vm.cliente;
           final exemplar = vm.exemplar;
           return ListView(

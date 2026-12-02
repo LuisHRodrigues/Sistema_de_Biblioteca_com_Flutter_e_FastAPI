@@ -9,6 +9,9 @@ class RecuperarSenhaViewModel extends ChangeNotifier {
   final AuthRepository _auth;
   final email = TextEditingController();
 
+  /// Chave do Form da tela: `validate()` roda os validadores de cada campo.
+  final formKey = GlobalKey<FormState>();
+
   bool _carregando = false;
   bool _enviado = false;
   String? _erro;
@@ -18,11 +21,7 @@ class RecuperarSenhaViewModel extends ChangeNotifier {
   String? get erro => _erro;
 
   Future<void> enviar() async {
-    if (!email.text.contains('@')) {
-      _erro = 'Informe um e-mail válido';
-      notifyListeners();
-      return;
-    }
+    if (formKey.currentState?.validate() == false) return;
     _carregando = true;
     _erro = null;
     notifyListeners();

@@ -8,7 +8,6 @@ import '../../data/repositories/reserva_repository.dart';
 import '../../domain/models/livro.dart';
 import '../core/sessao/sessao_view_model.dart';
 import '../core/widgets/barra_navegacao.dart';
-import '../core/widgets/com_view_model.dart';
 import '../core/widgets/icones.dart';
 import '../core/widgets/shell_com_abas.dart';
 import 'acervo/view_models/acervo_view_model.dart';
@@ -36,14 +35,13 @@ class ClienteShell extends StatelessWidget {
   void _abrirLivro(BuildContext context, Livro livro, int indiceCapa) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ComViewModel(
-          criar: (ctx) => LivroViewModel(
-            acervo: ctx.read(),
-            reservas: ctx.read(),
+        builder: (_) => ChangeNotifierProvider(
+          create: (ctx) => LivroViewModel(
+            acervo: ctx.read<AcervoRepository>(),
+            reservas: ctx.read<ReservaRepository>(),
             livro: livro,
           ),
-          builder: (_, vm) =>
-              LivroScreen(viewModel: vm, indiceCapa: indiceCapa),
+          child: LivroScreen(indiceCapa: indiceCapa),
         ),
       ),
     );
@@ -57,33 +55,36 @@ class ClienteShell extends StatelessWidget {
       recuoIndicador: 9,
       centroIcones: 22.0,
       abas: [
-        (_) => ComViewModel(
-          criar: (ctx) => AcervoViewModel(acervo: ctx.read<AcervoRepository>()),
-          builder: (ctx, vm) => AcervoScreen(
-            viewModel: vm,
+        (_) => ChangeNotifierProvider(
+          create: (ctx) =>
+              AcervoViewModel(acervo: ctx.read<AcervoRepository>()),
+          builder: (ctx, _) => AcervoScreen(
             saudacao: 'Olá, ${usuario?.primeiroNome ?? ''}',
-            aoAbrirLivro: (livro) =>
-                _abrirLivro(ctx, livro, vm.indiceDe(livro)),
+            aoAbrirLivro: (livro) => _abrirLivro(
+              ctx,
+              livro,
+              ctx.read<AcervoViewModel>().indiceDe(livro),
+            ),
           ),
         ),
-        (_) => ComViewModel(
-          criar: (ctx) =>
+        (_) => ChangeNotifierProvider(
+          create: (ctx) =>
               ReservasViewModel(reservas: ctx.read<ReservaRepository>()),
-          builder: (_, vm) => ReservasScreen(viewModel: vm),
+          child: const ReservasScreen(),
         ),
-        (_) => ComViewModel(
-          criar: (ctx) => EmprestimosViewModel(
+        (_) => ChangeNotifierProvider(
+          create: (ctx) => EmprestimosViewModel(
             emprestimos: ctx.read<EmprestimoRepository>(),
           ),
-          builder: (_, vm) => EmprestimosScreen(viewModel: vm),
+          child: const EmprestimosScreen(),
         ),
-        (_) => ComViewModel(
-          criar: (ctx) => ContaViewModel(
+        (_) => ChangeNotifierProvider(
+          create: (ctx) => ContaViewModel(
             sessao: ctx.read<SessaoViewModel>(),
             multas: ctx.read<MultaRepository>(),
             emprestimos: ctx.read<EmprestimoRepository>(),
           ),
-          builder: (_, vm) => ContaScreen(viewModel: vm),
+          child: const ContaScreen(),
         ),
       ],
     );

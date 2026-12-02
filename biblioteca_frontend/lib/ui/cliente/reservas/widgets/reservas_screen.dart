@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/reserva.dart';
 import '../../../core/formatadores.dart';
@@ -21,9 +22,7 @@ Etiqueta etiquetaReserva(StatusReserva status) => switch (status) {
 };
 
 class ReservasScreen extends StatefulWidget {
-  const ReservasScreen({super.key, required this.viewModel});
-
-  final ReservasViewModel viewModel;
+  const ReservasScreen({super.key});
 
   @override
   State<ReservasScreen> createState() => _ReservasScreenState();
@@ -33,22 +32,51 @@ class _ReservasScreenState extends State<ReservasScreen> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.carregar();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<ReservasViewModel>().carregar(),
+    );
   }
 
-  Future<void> _cancelar(Reserva r) async {
-    final erro = await widget.viewModel.cancelar(r);
+  /// Devolve true se cancelou.
+  Future<bool> _cancelar(Reserva r) async {
+    final erro = await context.read<ReservasViewModel>().cancelar(r);
     if (mounted) avisar(context, erro ?? 'Reserva de ${r.titulo} cancelada');
+    return erro == null;
+  }
+
+  /// Arrastar o card para a esquerda também cancela, depois de confirmar.
+  Future<bool> _confirmarCancelamento(Reserva r) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Cores.superficie,
+        title: Text('Cancelar reserva?', style: Tipo.w(17.25, 600)),
+        content: Text(
+          'Você sai da fila de ${r.titulo}.',
+          style: Tipo.w(14, 400),
+        ),
+        actions: [
+          BotaoTexto(
+            'Voltar',
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+          BotaoTexto(
+            'Cancelar reserva',
+            onPressed: () => Navigator.of(context).pop(true),
+            estilo: Tipo.botao.copyWith(color: Cores.vermelhoTexto),
+          ),
+        ],
+      ),
+    );
+    return confirmar == true && await _cancelar(r);
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = widget.viewModel;
     return SafeArea(
       bottom: false,
-      child: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) {
+      child: Consumer<ReservasViewModel>(
+        builder: (context, vm, _) {
           final abertas = vm.emAberto;
           final anteriores = vm.anteriores;
           return RefreshIndicator(
@@ -73,23 +101,41 @@ class _ReservasScreenState extends State<ReservasScreen> {
                     'Você não tem reservas. Reserve um livro indisponível pelo Acervo.',
                   )
                 else ...[
-                  for (final (i, r) in abertas.indexed) ...[
-                    if (i > 0) const SizedBox(height: 15.3),
-                    _CardReserva(
-                      reserva: r,
-                      indiceCapa: i,
-                      cancelando: vm.cancelando(r.id),
-                      aoCancelar: () => _cancelar(r),
-                    ),
-                  ],
+                  ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.zero,
+                    itemCount: abertas.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 15.3),
+                    itemBuilder: (context, i) {
+                      final r = abertas[i];
+                      return Dismissible(
+                        key: ValueKey(r.id),
+                        direction: DismissDirection.endToStart,
+                        confirmDismiss: (_) => _confirmarCancelamento(r),
+                        background: const _FundoCancelar(),
+                        child: _CardReserva(
+                          reserva: r,
+                          indiceCapa: i,
+                          cancelando: vm.cancelando(r.id),
+                          aoCancelar: () => _cancelar(r),
+                        ),
+                      );
+                    },
+                  ),
                   if (anteriores.isNotEmpty) ...[
                     const SizedBox(height: 22.7),
                     Text('Anteriores', style: Tipo.w(17.25, 600)),
                     const SizedBox(height: 19.3),
-                    for (final (i, r) in anteriores.indexed) ...[
-                      if (i > 0) const SizedBox(height: 8),
-                      _LinhaAnterior(reserva: r),
-                    ],
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      itemCount: anteriores.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      itemBuilder: (_, i) =>
+                          _LinhaAnterior(reserva: anteriores[i]),
+                    ),
                   ],
                 ],
               ],
@@ -99,6 +145,22 @@ class _ReservasScreenState extends State<ReservasScreen> {
       ),
     );
   }
+}
+
+/// Fundo vermelho que aparece ao arrastar o card de uma reserva.
+class _FundoCancelar extends StatelessWidget {
+  const _FundoCancelar();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    alignment: Alignment.centerRight,
+    padding: const EdgeInsets.only(right: 20),
+    decoration: BoxDecoration(
+      color: Cores.vermelhoTexto,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text('Cancelar', style: Tipo.w(14, 600, cor: Cores.superficie)),
+  );
 }
 
 class _CardReserva extends StatelessWidget {

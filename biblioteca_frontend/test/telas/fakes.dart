@@ -37,7 +37,10 @@ class AuthFake implements AuthRepository {
   Future<void> recuperarSenha(String email) async {}
 
   @override
-  void sair() {}
+  Future<Usuario?> restaurar() async => null;
+
+  @override
+  Future<void> sair() async {}
 }
 
 // ---- Acervo (dados iguais aos do design) ----------------------------------

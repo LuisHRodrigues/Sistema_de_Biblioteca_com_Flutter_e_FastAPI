@@ -52,5 +52,5 @@ class ContaViewModel extends ChangeNotifier {
     }
   }
 
-  void sair() => _sessao.sair();
+  Future<void> sair() => _sessao.sair();
 }

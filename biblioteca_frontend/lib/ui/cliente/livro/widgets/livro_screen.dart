@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/livro.dart';
 import '../../../core/formatadores.dart';
@@ -13,13 +14,8 @@ import '../../../core/widgets/voltar.dart';
 import '../view_models/livro_view_model.dart';
 
 class LivroScreen extends StatefulWidget {
-  const LivroScreen({
-    super.key,
-    required this.viewModel,
-    required this.indiceCapa,
-  });
+  const LivroScreen({super.key, required this.indiceCapa});
 
-  final LivroViewModel viewModel;
   final int indiceCapa;
 
   @override
@@ -30,23 +26,23 @@ class _LivroScreenState extends State<LivroScreen> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.carregar();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<LivroViewModel>().carregar(),
+    );
   }
 
   Future<void> _reservar() async {
-    final mensagem = await widget.viewModel.reservar();
+    final mensagem = await context.read<LivroViewModel>().reservar();
     if (mounted) avisar(context, mensagem);
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = widget.viewModel;
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListenableBuilder(
-          listenable: vm,
-          builder: (context, _) {
+        child: Consumer<LivroViewModel>(
+          builder: (context, vm, _) {
             final livro = vm.livro;
             return ListView(
               padding: const EdgeInsets.fromLTRB(24, 30.67, 24, 24),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/exemplar.dart';
 import '../../../core/formatadores.dart';
@@ -32,13 +33,8 @@ Etiqueta _etiqueta(StatusExemplar s) => switch (s) {
 };
 
 class ExemplaresScreen extends StatefulWidget {
-  const ExemplaresScreen({
-    super.key,
-    required this.viewModel,
-    required this.indiceCapa,
-  });
+  const ExemplaresScreen({super.key, required this.indiceCapa});
 
-  final ExemplaresViewModel viewModel;
   final int indiceCapa;
 
   @override
@@ -49,7 +45,9 @@ class _ExemplaresScreenState extends State<ExemplaresScreen> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.carregar();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<ExemplaresViewModel>().carregar(),
+    );
   }
 
   Future<void> _resultado(Future<String?> acao, String sucesso) async {
@@ -58,6 +56,7 @@ class _ExemplaresScreenState extends State<ExemplaresScreen> {
   }
 
   Future<void> _adicionar() async {
+    final vm = context.read<ExemplaresViewModel>();
     final codigo = TextEditingController();
     final local = TextEditingController();
     final ok = await showDialog<bool>(
@@ -88,7 +87,7 @@ class _ExemplaresScreenState extends State<ExemplaresScreen> {
     );
     if (ok == true) {
       await _resultado(
-        widget.viewModel.adicionar(
+        vm.adicionar(
           codigo: codigo.text.trim().toUpperCase(),
           localizacao: local.text.trim(),
         ),
@@ -98,6 +97,7 @@ class _ExemplaresScreenState extends State<ExemplaresScreen> {
   }
 
   Future<void> _editarLocal(Exemplar e) async {
+    final vm = context.read<ExemplaresViewModel>();
     final local = TextEditingController(text: e.localizacao);
     final ok = await showDialog<bool>(
       context: context,
@@ -110,14 +110,14 @@ class _ExemplaresScreenState extends State<ExemplaresScreen> {
     );
     if (ok == true) {
       await _resultado(
-        widget.viewModel.mudarLocalizacao(e, local.text.trim()),
+        vm.mudarLocalizacao(e, local.text.trim()),
         'Localização salva',
       );
     }
   }
 
   void _menu(Exemplar e, Offset posicao) async {
-    final vm = widget.viewModel;
+    final vm = context.read<ExemplaresViewModel>();
     final emprestado = e.status == StatusExemplar.emprestado;
     final escolha = await showMenu<String>(
       context: context,
@@ -173,13 +173,11 @@ class _ExemplaresScreenState extends State<ExemplaresScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final vm = widget.viewModel;
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListenableBuilder(
-          listenable: vm,
-          builder: (context, _) {
+        child: Consumer<ExemplaresViewModel>(
+          builder: (context, vm, _) {
             final livro = vm.livro;
             return ListView(
               padding: const EdgeInsets.fromLTRB(24, 30.67, 24, 24),
@@ -237,18 +235,20 @@ class _ExemplaresScreenState extends State<ExemplaresScreen> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: Cores.bordaCard),
                     ),
-                    child: Column(
-                      children: [
-                        for (final (i, e) in vm.exemplares.indexed) ...[
-                          if (i > 0)
-                            const Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: Cores.divisor,
-                            ),
-                          _Linha(exemplar: e, aoMenu: (p) => _menu(e, p)),
-                        ],
-                      ],
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      itemCount: vm.exemplares.length,
+                      separatorBuilder: (_, _) => const Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: Cores.divisor,
+                      ),
+                      itemBuilder: (_, i) {
+                        final e = vm.exemplares[i];
+                        return _Linha(exemplar: e, aoMenu: (p) => _menu(e, p));
+                      },
                     ),
                   ),
                 const SizedBox(height: 15.3),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../domain/models/cliente_resumo.dart';
 import '../../../core/theme/cores.dart';
@@ -12,13 +13,10 @@ import 'cliente_card.dart';
 class ClientesScreen extends StatefulWidget {
   const ClientesScreen({
     super.key,
-    required this.viewModel,
     required this.aoAbrirCliente,
     this.aoNovoCliente,
     this.modoSelecao = false,
   });
-
-  final ClientesViewModel viewModel;
 
   /// Tocar num cliente: edita (aba Clientes) ou escolhe (tela de empréstimo).
   final ValueChanged<ClienteResumo> aoAbrirCliente;
@@ -33,17 +31,17 @@ class _ClientesScreenState extends State<ClientesScreen> {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.carregar();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<ClientesViewModel>().carregar(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = widget.viewModel;
     final conteudo = SafeArea(
       bottom: false,
-      child: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) => RefreshIndicator(
+      child: Consumer<ClientesViewModel>(
+        builder: (context, vm, _) => RefreshIndicator(
           onRefresh: vm.carregar,
           color: Cores.texto,
           child: ListView(
@@ -97,10 +95,17 @@ class _ClientesScreenState extends State<ClientesScreen> {
               else if (vm.lista.isEmpty)
                 const EstadoVazio('Nenhum cliente encontrado')
               else
-                for (final (i, c) in vm.lista.indexed) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  ClienteCard(resumo: c, onTap: () => widget.aoAbrirCliente(c)),
-                ],
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  itemCount: vm.lista.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (_, i) => ClienteCard(
+                    resumo: vm.lista[i],
+                    onTap: () => widget.aoAbrirCliente(vm.lista[i]),
+                  ),
+                ),
             ],
           ),
         ),
