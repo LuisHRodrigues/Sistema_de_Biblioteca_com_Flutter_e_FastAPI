@@ -29,12 +29,21 @@ as multas e a fila de reservas. Tem dois tipos de usuário:
 
 ## Como rodar
 
-Pré-requisito: Docker com o Docker Compose.
+Pré-requisitos: Docker com o Docker Compose, internet na primeira vez e as portas 8080, 8000 e
+27017 livres. Não precisa instalar Python, Flutter nem MongoDB.
 
 ```bash
-cp .env.example .env          # depois troque as senhas e o JWT_SECRET
+git clone https://github.com/LuisHRodrigues/Sistema_de_Biblioteca_com_Flutter_e_FastAPI.git
+cd Sistema_de_Biblioteca_com_Flutter_e_FastAPI
+cp .env.example .env
 docker compose up -d --build
 ```
+
+Depois abra **http://localhost:8080** e entre com uma das [contas de teste](#contas-de-teste).
+A primeira build demora alguns minutos, porque baixa as imagens e o Flutter.
+
+O `.env` do exemplo já funciona para rodar na sua máquina. Fora dela, troque as senhas e o
+`JWT_SECRET` (veja abaixo como gerar um).
 
 Isso sobe três containers:
 
@@ -47,7 +56,7 @@ Isso sobe três containers:
 Os dados ficam no volume `mongo_dados` e continuam lá quando os containers reiniciam.
 `docker compose down -v` apaga tudo.
 
-Para gerar um `JWT_SECRET` (precisa ter pelo menos 32 caracteres):
+Para gerar um `JWT_SECRET` novo (precisa ter pelo menos 32 caracteres):
 
 ```bash
 python3 -c "import secrets; print(secrets.token_urlsafe(48))"
