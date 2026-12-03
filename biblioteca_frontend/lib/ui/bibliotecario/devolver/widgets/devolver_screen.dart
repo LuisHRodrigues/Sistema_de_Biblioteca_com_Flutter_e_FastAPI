@@ -2,27 +2,109 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../domain/models/devolucao.dart';
+import '../../../../domain/models/emprestimo.dart';
 import '../../../core/formatadores.dart';
 import '../../../core/theme/cores.dart';
 import '../../../core/theme/tipografia.dart';
 import '../../../core/widgets/badge.dart';
-import '../../../core/widgets/borda_tracejada.dart';
+import '../../../core/widgets/botoes.dart';
 import '../../../core/widgets/campo.dart';
+import '../../../core/widgets/cartao.dart';
 import '../../../core/widgets/estado.dart';
-import '../../../core/widgets/icones.dart';
 import '../../../core/validadores.dart';
 import '../view_models/devolver_view_model.dart';
 
-class DevolverScreen extends StatelessWidget {
-  const DevolverScreen({super.key, required this.lerComCamera});
+class DevolverScreen extends StatefulWidget {
+  const DevolverScreen({super.key});
 
-  /// Abre a câmera e devolve o código lido (ou null).
-  final Future<String?> Function(BuildContext context) lerComCamera;
+  @override
+  State<DevolverScreen> createState() => _DevolverScreenState();
+}
 
-  Future<void> _ler(BuildContext context) async {
-    final viewModel = context.read<DevolverViewModel>();
-    final codigo = await lerComCamera(context);
-    if (codigo != null) await viewModel.registrar(codigo);
+class _DevolverScreenState extends State<DevolverScreen> {
+  final _rolagem = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<DevolverViewModel>().carregar(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _rolagem.dispose();
+    super.dispose();
+  }
+
+  /// Sobe até o topo para mostrar o resultado da devolução.
+  void _mostrarResultado() {
+    if (mounted && _rolagem.hasClients) {
+      _rolagem.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  Future<void> _confirmarCodigo() async {
+    FocusScope.of(context).unfocus();
+    await context.read<DevolverViewModel>().registrar();
+    _mostrarResultado();
+  }
+
+  /// Pop-up de confirmação ao tocar num empréstimo da lista.
+  Future<void> _confirmarEmprestimo(Emprestimo e) async {
+    final vm = context.read<DevolverViewModel>();
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Cores.superficie,
+        title: Text('Confirmar devolução?', style: Tipo.w(17.25, 600)),
+        content: Text.rich(
+          TextSpan(
+            children: [
+              const TextSpan(text: 'Registrar a devolução de '),
+              TextSpan(text: e.titulo, style: Tipo.w(14, 600, altura: 1.45)),
+              TextSpan(
+                text:
+                    ' (exemplar ${e.exemplarCodigo}), emprestado para '
+                    '${e.clienteNome}.',
+              ),
+              if (e.atrasado)
+                TextSpan(
+                  text:
+                      '\n\nEstá ${plural(e.diasAtraso, 'dia', 'dias')} '
+                      'atrasado: a multa será gerada.',
+                  style: Tipo.w(
+                    14,
+                    500,
+                    cor: Cores.vermelhoTexto,
+                    altura: 1.45,
+                  ),
+                ),
+            ],
+          ),
+          style: Tipo.w(14, 400, altura: 1.45),
+        ),
+        actions: [
+          BotaoTexto(
+            'Cancelar',
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+          BotaoTexto(
+            'Confirmar',
+            onPressed: () => Navigator.of(context).pop(true),
+            estilo: Tipo.botao,
+          ),
+        ],
+      ),
+    );
+    if (confirmar != true) return;
+    await vm.devolverEmprestimo(e);
+    _mostrarResultado();
   }
 
   @override
@@ -32,53 +114,145 @@ class DevolverScreen extends StatelessWidget {
       child: Consumer<DevolverViewModel>(
         builder: (context, vm, _) => Form(
           key: vm.formKey,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 22.4, 24, 24),
-            children: [
-              Text('Registrar devolução', style: Tipo.tituloTela),
-              const SizedBox(height: 17.4),
-              GestureDetector(
-                onTap: () => _ler(context),
-                child: CaixaTracejada(
-                  cor: Cores.bordaCampo,
-                  child: Container(
-                    height: 136,
-                    color: Cores.superficie,
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 39),
-                        const Icone(TipoIcone.scanner, cor: Cores.iconeInativo),
-                        const SizedBox(height: 15),
-                        Text(
-                          'Aponte a câmera para o código do exemplar',
-                          style: Tipo.w(14, 400, cor: Cores.textoSecundario),
-                        ),
-                      ],
-                    ),
-                  ),
+          child: RefreshIndicator(
+            onRefresh: vm.carregar,
+            color: Cores.texto,
+            child: ListView(
+              controller: _rolagem,
+              padding: const EdgeInsets.fromLTRB(24, 22.4, 24, 24),
+              children: [
+                Text('Registrar devolução', style: Tipo.tituloTela),
+                const SizedBox(height: 17.4),
+                Text('Código do exemplar', style: Tipo.label),
+                const SizedBox(height: 8.3),
+                CampoTexto(
+                  controller: vm.codigo,
+                  validador: Validar.codigoExemplar,
+                  dica: 'Ex.: AB-1234',
+                  altura: 52,
+                  maiusculas: true,
+                  acao: TextInputAction.done,
+                  aoEnviar: (_) => _confirmarCodigo(),
                 ),
-              ),
-              const SizedBox(height: 14.3),
-              Text('Ou digite o código', style: Tipo.label),
-              const SizedBox(height: 8.3),
-              CampoTexto(
-                controller: vm.codigo,
-                validador: Validar.codigoExemplar,
-                altura: 52,
-                maiusculas: true,
-                acao: TextInputAction.done,
-                aoEnviar: (_) => vm.registrar(),
-              ),
-              const SizedBox(height: 14.7),
-              if (vm.registrando)
-                const EstadoCarregando()
-              else if (vm.erro != null)
-                EstadoErro(vm.erro!)
-              else if (vm.resultado != null)
-                _Resultado(devolucao: vm.resultado!),
-            ],
+                const SizedBox(height: 12),
+                BotaoPrimario(
+                  'Confirmar devolução',
+                  onPressed: vm.registrando ? null : _confirmarCodigo,
+                  carregando: vm.registrando,
+                ),
+                if (vm.erro != null) ...[
+                  const SizedBox(height: 14.7),
+                  EstadoErro(vm.erro!),
+                ] else if (vm.resultado != null) ...[
+                  const SizedBox(height: 14.7),
+                  _Resultado(devolucao: vm.resultado!),
+                ],
+                const SizedBox(height: 26),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Empréstimos ativos',
+                        style: Tipo.w(17.25, 600),
+                      ),
+                    ),
+                    if (vm.ativos.isNotEmpty)
+                      Text('${vm.ativos.length}', style: Tipo.meta),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Toque em um empréstimo para registrar a devolução',
+                  style: Tipo.meta,
+                ),
+                const SizedBox(height: 14),
+                if (vm.erroLista != null)
+                  EstadoErro(vm.erroLista!, aoTentarDeNovo: vm.carregar)
+                else if (vm.carregando && vm.ativos.isEmpty)
+                  const EstadoCarregando()
+                else if (vm.ativos.isEmpty)
+                  const EstadoVazio('Nenhum livro emprestado no momento')
+                else
+                  ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.zero,
+                    itemCount: vm.ativos.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) {
+                      final e = vm.ativos[i];
+                      return _CardEmprestimoAtivo(
+                        emprestimo: e,
+                        onTap: vm.registrando
+                            ? null
+                            : () => _confirmarEmprestimo(e),
+                      );
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Livro emprestado: título, código do exemplar, cliente e se está no prazo.
+class _CardEmprestimoAtivo extends StatelessWidget {
+  const _CardEmprestimoAtivo({required this.emprestimo, this.onTap});
+
+  final Emprestimo emprestimo;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = emprestimo;
+    return Cartao(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  e.titulo,
+                  style: Tipo.tituloCard,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text('Exemplar ${e.exemplarCodigo}', style: Tipo.meta),
+                const SizedBox(height: 2),
+                Text(
+                  e.clienteNome,
+                  style: Tipo.meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  e.atrasado
+                      ? 'Venceu em ${dataCompleta(e.dataPrevista)}'
+                      : 'Devolver até ${dataCompleta(e.dataPrevista)}',
+                  style: Tipo.meta,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          e.atrasado
+              ? Etiqueta(
+                  'Atrasado · ${plural(e.diasAtraso, 'dia', 'dias')}',
+                  cor: Cores.vermelho,
+                )
+              : const Etiqueta('No prazo', cor: Cores.verde),
+        ],
       ),
     );
   }

@@ -4,12 +4,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/repositories/acervo_repository.dart';
 import '../../../../data/services/api_client.dart';
+import '../../../../data/services/aviso_de_mudancas.dart';
 import '../../../../domain/models/livro.dart';
+import '../../../core/view_models/recarrega_com_mudancas.dart';
 
 enum FiltroAcervo { todos, disponiveis, autor }
 
-class AcervoViewModel extends ChangeNotifier {
-  AcervoViewModel({required this._acervo});
+class AcervoViewModel extends ChangeNotifier with RecarregaComMudancas {
+  AcervoViewModel({required this._acervo, AvisoDeMudancas? avisos}) {
+    recarregarQuandoMudar(avisos, carregar);
+  }
 
   final AcervoRepository _acervo;
   final busca = TextEditingController();

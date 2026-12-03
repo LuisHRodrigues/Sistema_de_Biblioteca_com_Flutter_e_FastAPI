@@ -258,6 +258,34 @@ Emprestimo emprestimo({
   temFila: temFila,
 );
 
+/// Empréstimos ativos da biblioteca (lista da tela Devolver).
+final emprestimosAtivosBiblioteca = [
+  emprestimo(
+    id: 30,
+    titulo: 'A Hora da Estrela',
+    codigo: '4415',
+    inicio: DateTime(2026, 11, 12),
+    prevista: DateTime(2026, 11, 26),
+    atraso: 4,
+    cliente: 'Marina Costa',
+  ),
+  emprestimo(
+    id: 31,
+    titulo: 'Dom Casmurro',
+    codigo: '2210',
+    inicio: DateTime(2026, 11, 20),
+    prevista: DateTime(2026, 12, 4),
+  ),
+  emprestimo(
+    id: 32,
+    titulo: 'Grande Sertão: Veredas',
+    codigo: '3307',
+    inicio: DateTime(2026, 11, 25),
+    prevista: DateTime(2026, 12, 9),
+    cliente: 'Pedro Almeida',
+  ),
+];
+
 final emprestimosAbertosDesign = [
   emprestimo(
     id: 10,
@@ -277,9 +305,16 @@ final emprestimosAbertosDesign = [
 ];
 
 class EmprestimoFake implements EmprestimoRepository {
-  EmprestimoFake({this.meus = const [], this.painelFake, this.devolucao});
+  EmprestimoFake({
+    this.meus = const [],
+    this.ativos = const [],
+    this.painelFake,
+    this.devolucao,
+  });
 
   final List<Emprestimo> meus;
+  final List<Emprestimo> ativos;
+  final devolvidos = <String>[];
   final Painel? painelFake;
   final Devolucao? devolucao;
 
@@ -287,6 +322,9 @@ class EmprestimoFake implements EmprestimoRepository {
   Future<List<Emprestimo>> meusEmprestimos({
     bool apenasAbertos = false,
   }) async => apenasAbertos ? meus.where((e) => e.aberto).toList() : meus;
+
+  @override
+  Future<List<Emprestimo>> abertos() async => [...ativos];
 
   @override
   Future<Emprestimo> renovar(int id) async => meus.first;
@@ -298,7 +336,10 @@ class EmprestimoFake implements EmprestimoRepository {
   }) async => meus.first;
 
   @override
-  Future<Devolucao> devolverPorExemplar(String codigo) async => devolucao!;
+  Future<Devolucao> devolverPorExemplar(String codigo) async {
+    devolvidos.add(codigo);
+    return devolucao!;
+  }
 
   @override
   Future<Painel> painel() async => painelFake!;

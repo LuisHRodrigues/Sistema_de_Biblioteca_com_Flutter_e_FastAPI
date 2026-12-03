@@ -6,6 +6,9 @@ import '../services/api_client.dart';
 
 abstract interface class EmprestimoRepository {
   Future<List<Emprestimo>> meusEmprestimos({bool apenasAbertos = false});
+
+  /// Todos os empréstimos ainda não devolvidos (só bibliotecário).
+  Future<List<Emprestimo>> abertos();
   Future<Emprestimo> renovar(int id);
   Future<Emprestimo> realizar({
     required int clienteId,
@@ -28,6 +31,15 @@ class EmprestimoRepositoryApi implements EmprestimoRepository {
       '/me/emprestimos',
       query: {'abertos': apenasAbertos ? 'true' : null},
     ) as List;
+    return [
+      for (final j in lista) Emprestimo.fromJson(j as Map<String, dynamic>),
+    ];
+  }
+
+  @override
+  Future<List<Emprestimo>> abertos() async {
+    final lista =
+        await _api.get('/emprestimos', query: {'abertos': 'true'}) as List;
     return [
       for (final j in lista) Emprestimo.fromJson(j as Map<String, dynamic>),
     ];

@@ -53,7 +53,7 @@ class _ClientesScreenState extends State<ClientesScreen> {
                   children: [
                     if (widget.modoSelecao) ...[
                       const BotaoVoltar(),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 16),
                     ],
                     Text(
                       widget.modoSelecao ? 'Escolher cliente' : 'Clientes',

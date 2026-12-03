@@ -18,7 +18,6 @@ enum TipoIcone {
   lupa(14.33, 14.33),
   voltar(8, 14.33),
   pontos(2.67, 14),
-  scanner(29.33, 29),
   menos(8.67, 2.33),
   mais(9, 9);
 
@@ -162,24 +161,6 @@ class _Pintor extends CustomPainter {
         final f = Paint()..color = cor;
         for (final y in [1.17, 7.0, 12.83]) {
           canvas.drawCircle(Offset(w / 2, y), 1.33, f);
-        }
-      case TipoIcone.scanner:
-        final g = _traco(largura: 2);
-        const r = 2.2, a = 8.0; // raio do canto e tamanho de cada "L"
-        void canto(double x, double y, double dx, double dy) => canvas.drawPath(
-          Path()
-            ..moveTo(x, y + dy * a)
-            ..lineTo(x, y + dy * r)
-            ..quadraticBezierTo(x, y, x + dx * r, y)
-            ..lineTo(x + dx * a, y),
-          g,
-        );
-        canto(1, 1, 1, 1);
-        canto(w - 1, 1, -1, 1);
-        canto(1, h - 1, 1, -1);
-        canto(w - 1, h - 1, -1, -1);
-        for (final x in [6.5, 11.33, 16.33, 23.17]) {
-          canvas.drawLine(Offset(x, 9.33), Offset(x, 19.67), g);
         }
       case TipoIcone.menos:
         canvas.drawLine(

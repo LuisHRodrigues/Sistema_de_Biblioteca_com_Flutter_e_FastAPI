@@ -94,16 +94,20 @@ void main() {
 
   testWidgets('10 devolver', (tester) async {
     final vm = DevolverViewModel(
-      emprestimos: EmprestimoFake(devolucao: devolucaoDesign),
+      emprestimos: EmprestimoFake(
+        devolucao: devolucaoDesign,
+        ativos: emprestimosAtivosBiblioteca,
+      ),
     );
-    await vm.registrar('1041');
+    vm.codigo.text = '1041';
+    await vm.registrar();
     await capturarTela(
       tester,
       shellBib(
         2,
         (_) => ChangeNotifierProvider.value(
           value: vm,
-          child: DevolverScreen(lerComCamera: (_) async => null),
+          child: const DevolverScreen(),
         ),
       ),
       '10_devolver',

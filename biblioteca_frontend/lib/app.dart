@@ -9,6 +9,7 @@ import 'data/repositories/multa_repository.dart';
 import 'data/repositories/reserva_repository.dart';
 import 'data/repositories/sessao_repository.dart';
 import 'data/services/api_client.dart';
+import 'data/services/aviso_de_mudancas.dart';
 import 'domain/models/usuario.dart';
 import 'ui/auth/login/view_models/login_view_model.dart';
 import 'ui/auth/login/widgets/login_screen.dart';
@@ -18,6 +19,8 @@ import 'ui/bibliotecario/bibliotecario_shell.dart';
 import 'ui/cliente/cliente_shell.dart';
 import 'ui/core/sessao/sessao_view_model.dart';
 import 'ui/core/theme/tema.dart';
+import 'ui/core/transicoes.dart';
+import 'ui/core/widgets/largura_maxima.dart';
 
 /// Monta as dependências (camada de dados) e o app.
 class BibliotecaApp extends StatelessWidget {
@@ -29,6 +32,8 @@ class BibliotecaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        // Avisa as telas abertas quando algo muda, para recarregarem sozinhas.
+        Provider<AvisoDeMudancas>.value(value: api.avisos),
         Provider<SessaoRepository>(create: (_) => SessaoRepositoryPrefs()),
         Provider<AuthRepository>(
           create: (ctx) => AuthRepositoryApi(api, ctx.read<SessaoRepository>()),
@@ -55,6 +60,8 @@ class BibliotecaApp extends StatelessWidget {
         title: 'Biblioteca',
         debugShowCheckedModeBanner: false,
         theme: criarTema(),
+        // Em telas largas (tablet, navegador), o app fica numa coluna central.
+        builder: (context, child) => LarguraMaxima(child: child!),
         home: const _Raiz(),
       ),
     );
@@ -68,8 +75,29 @@ class _Raiz extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sessao = context.watch<SessaoViewModel>();
-    if (sessao.restaurando) return const Scaffold();
-    return switch (sessao.usuario?.tipo) {
+    final Widget tela;
+    if (sessao.restaurando) {
+      tela = const Scaffold(key: ValueKey('restaurando'));
+    } else {
+      tela = _area(sessao.usuario?.tipo);
+    }
+    // Entrar e sair da conta: a área nova aparece com fade e zoom.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 380),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      transitionBuilder: transicaoDeSessao,
+      child: KeyedSubtree(
+        key: ValueKey(
+          sessao.restaurando ? 'restaurando' : sessao.usuario?.tipo,
+        ),
+        child: tela,
+      ),
+    );
+  }
+
+  Widget _area(TipoUsuario? tipo) {
+    return switch (tipo) {
       null => ChangeNotifierProvider(
         create: (ctx) => LoginViewModel(
           auth: ctx.read<AuthRepository>(),
@@ -77,7 +105,7 @@ class _Raiz extends StatelessWidget {
         ),
         builder: (ctx, _) => LoginScreen(
           aoEsquecerSenha: () => Navigator.of(ctx).push(
-            MaterialPageRoute<void>(
+            RotaEscolha<void>(
               builder: (_) => ChangeNotifierProvider(
                 create: (c) =>
                     RecuperarSenhaViewModel(auth: c.read<AuthRepository>()),

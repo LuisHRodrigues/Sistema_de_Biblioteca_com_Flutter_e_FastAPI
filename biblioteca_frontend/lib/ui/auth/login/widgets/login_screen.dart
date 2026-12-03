@@ -60,7 +60,11 @@ class LoginScreen extends StatelessWidget {
                           campo: CampoTexto(
                             controller: viewModel.senha,
                             validador: Validar.senhaLogin,
-                            senha: true,
+                            senha: !viewModel.senhaVisivel,
+                            sufixo: _BotaoVerSenha(
+                              visivel: viewModel.senhaVisivel,
+                              onPressed: viewModel.alternarSenhaVisivel,
+                            ),
                             acao: TextInputAction.done,
                             aoEnviar: (_) => viewModel.entrar(),
                           ),
@@ -108,6 +112,34 @@ class LoginScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Olho no fim do campo de senha: mostra ou esconde o que foi digitado.
+class _BotaoVerSenha extends StatelessWidget {
+  const _BotaoVerSenha({required this.visivel, required this.onPressed});
+
+  final bool visivel;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: visivel ? 'Esconder senha' : 'Mostrar senha',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Icon(
+            visivel ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            size: 20,
+            color: Cores.iconeInativo,
           ),
         ),
       ),

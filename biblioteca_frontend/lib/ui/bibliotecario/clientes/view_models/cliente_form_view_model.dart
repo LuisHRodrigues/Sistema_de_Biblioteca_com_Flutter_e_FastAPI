@@ -3,14 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/repositories/cliente_repository.dart';
 import '../../../../data/services/api_client.dart';
 import '../../../../domain/models/usuario.dart';
+import '../../../core/mascaras.dart';
 
 /// Cadastro (sem [cliente]) ou edição (com [cliente]) de um cliente.
 class ClienteFormViewModel extends ChangeNotifier {
   ClienteFormViewModel({required this._clientes, this.cliente}) {
     nome.text = cliente?.nome ?? '';
     email.text = cliente?.email ?? '';
-    cpf.text = cliente?.cpf ?? '';
-    telefone.text = cliente?.telefone ?? '';
+    cpf.text = formatarCpf(cliente?.cpf ?? '');
+    telefone.text = formatarTelefone(cliente?.telefone ?? '');
   }
 
   final ClienteRepository _clientes;

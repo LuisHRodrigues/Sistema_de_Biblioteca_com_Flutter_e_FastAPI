@@ -2,10 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/repositories/reserva_repository.dart';
 import '../../../../data/services/api_client.dart';
+import '../../../../data/services/aviso_de_mudancas.dart';
 import '../../../../domain/models/reserva.dart';
+import '../../../core/view_models/recarrega_com_mudancas.dart';
 
-class ReservasViewModel extends ChangeNotifier {
-  ReservasViewModel({required this._reservas});
+class ReservasViewModel extends ChangeNotifier with RecarregaComMudancas {
+  ReservasViewModel({required this._reservas, AvisoDeMudancas? avisos}) {
+    recarregarQuandoMudar(avisos, carregar);
+  }
 
   final ReservaRepository _reservas;
 

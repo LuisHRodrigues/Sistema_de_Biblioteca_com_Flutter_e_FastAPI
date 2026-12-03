@@ -5,7 +5,12 @@ import 'package:biblioteca_frontend/domain/models/usuario.dart';
 import 'package:biblioteca_frontend/ui/auth/login/view_models/login_view_model.dart';
 import 'package:biblioteca_frontend/ui/auth/login/widgets/login_screen.dart';
 import 'package:biblioteca_frontend/ui/cliente/cliente_shell.dart';
+import 'package:biblioteca_frontend/ui/bibliotecario/devolver/view_models/devolver_view_model.dart';
+import 'package:biblioteca_frontend/ui/bibliotecario/devolver/widgets/devolver_screen.dart';
+import 'package:biblioteca_frontend/ui/core/mascaras.dart';
 import 'package:biblioteca_frontend/ui/core/sessao/sessao_view_model.dart';
+import 'package:biblioteca_frontend/ui/core/widgets/campo.dart';
+import 'package:biblioteca_frontend/ui/core/widgets/largura_maxima.dart';
 import 'package:biblioteca_frontend/ui/core/validadores.dart';
 import 'package:biblioteca_frontend/ui/core/widgets/shell_com_abas.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +56,163 @@ void main() {
       expect(Validar.senhaNova()('123'), 'Mínimo de 6 caracteres');
       expect(Validar.senhaNova(opcional: true)(''), isNull);
     });
+  });
+
+  group('Máscaras', () {
+    test('CPF formata enquanto digita e corta no 11º dígito', () {
+      expect(formatarCpf('529'), '529');
+      expect(formatarCpf('5299'), '529.9');
+      expect(formatarCpf('5299822'), '529.982.2');
+      expect(formatarCpf('52998224725'), '529.982.247-25');
+      expect(formatarCpf('5299822472599'), '529.982.247-25');
+      expect(formatarCpf('abc529.98'), '529.98');
+    });
+
+    test('telefone: só números, fixo e celular', () {
+      expect(formatarTelefone('1'), '(1');
+      expect(formatarTelefone('11a9'), '(11) 9');
+      expect(formatarTelefone('1133334444'), '(11) 3333-4444');
+      expect(formatarTelefone('11987654321'), '(11) 98765-4321');
+      expect(formatarTelefone('1198765432100'), '(11) 98765-4321');
+    });
+
+    testWidgets('campos com máscara recusam letras e passam do limite', (
+      tester,
+    ) async {
+      final cpf = TextEditingController();
+      final telefone = TextEditingController();
+      final isbn = TextEditingController();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                CampoTexto(controller: cpf, formatadores: const [Mascara.cpf]),
+                CampoTexto(
+                  controller: telefone,
+                  formatadores: const [Mascara.telefone],
+                ),
+                CampoTexto(controller: isbn, formatadores: mascaraIsbn),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextField).at(0), '52998224725999');
+      await tester.enterText(find.byType(TextField).at(1), 'tel11987654321x');
+      await tester.enterText(
+        find.byType(TextField).at(2),
+        'ISBN 978-85-359-0277-8-99',
+      );
+      expect(cpf.text, '529.982.247-25');
+      expect(telefone.text, '(11) 98765-4321');
+      expect(isbn.text, '978-85-359-0277-8');
+    });
+  });
+
+  testWidgets('Login: o olho mostra e esconde a senha', (tester) async {
+    final auth = AuthFake();
+    final vm = LoginViewModel(auth: auth, sessao: SessaoViewModel(auth));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ChangeNotifierProvider.value(
+          value: vm,
+          child: LoginScreen(aoEsquecerSenha: () {}),
+        ),
+      ),
+    );
+    TextField senha() => tester.widget<TextField>(find.byType(TextField).at(1));
+    expect(senha().obscureText, isTrue);
+    await tester.tap(find.bySemanticsLabel('Mostrar senha'));
+    await tester.pump();
+    expect(senha().obscureText, isFalse);
+    await tester.tap(find.bySemanticsLabel('Esconder senha'));
+    await tester.pump();
+    expect(senha().obscureText, isTrue);
+  });
+
+  testWidgets('Devolver: tocar no card pede confirmação e devolve', (
+    tester,
+  ) async {
+    final repo = EmprestimoFake(
+      ativos: emprestimosAtivosBiblioteca,
+      devolucao: devolucaoDesign,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ChangeNotifierProvider(
+            create: (_) => DevolverViewModel(emprestimos: repo),
+            child: const DevolverScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Atrasado vem primeiro, com o status no card.
+    expect(find.text('Atrasado · 4 dias'), findsOneWidget);
+    expect(find.text('No prazo'), findsNWidgets(2));
+    expect(find.text('Marina Costa'), findsOneWidget);
+
+    // Cancelar no pop-up não devolve.
+    await tester.tap(find.text('Dom Casmurro'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirmar devolução?'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(repo.devolvidos, isEmpty);
+
+    await tester.tap(find.text('Dom Casmurro'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmar'));
+    await tester.pumpAndSettle();
+    expect(repo.devolvidos, ['2210']);
+    expect(find.text('Devolução registrada'), findsOneWidget);
+    expect(find.text('No prazo'), findsOneWidget);
+  });
+
+  testWidgets('Devolver: botão confirma pelo código digitado', (tester) async {
+    final repo = EmprestimoFake(devolucao: devolucaoDesign);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ChangeNotifierProvider(
+            create: (_) => DevolverViewModel(emprestimos: repo),
+            child: const DevolverScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmar devolução'));
+    await tester.pump();
+    expect(find.text('Informe o código do exemplar'), findsOneWidget);
+    expect(repo.devolvidos, isEmpty);
+
+    await tester.enterText(find.byType(TextField), 'ab-1234');
+    await tester.tap(find.text('Confirmar devolução'));
+    await tester.pumpAndSettle();
+    expect(repo.devolvidos, ['AB-1234']);
+  });
+
+  testWidgets('Telas largas: o app fica numa coluna de 600', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late double largura;
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (_, child) => LarguraMaxima(child: child!),
+        home: Builder(
+          builder: (context) {
+            largura = MediaQuery.sizeOf(context).width;
+            return const Scaffold(body: SizedBox.expand(key: Key('tela')));
+          },
+        ),
+      ),
+    );
+    expect(largura, 600);
+    expect(tester.getSize(find.byKey(const Key('tela'))).width, 600);
   });
 
   testWidgets('Form do login barra o envio com campos inválidos', (

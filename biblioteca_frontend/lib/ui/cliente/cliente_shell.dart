@@ -5,10 +5,12 @@ import '../../data/repositories/acervo_repository.dart';
 import '../../data/repositories/emprestimo_repository.dart';
 import '../../data/repositories/multa_repository.dart';
 import '../../data/repositories/reserva_repository.dart';
+import '../../data/services/aviso_de_mudancas.dart';
 import '../../domain/models/livro.dart';
 import '../core/sessao/sessao_view_model.dart';
 import '../core/widgets/barra_navegacao.dart';
 import '../core/widgets/icones.dart';
+import '../core/transicoes.dart';
 import '../core/widgets/shell_com_abas.dart';
 import 'acervo/view_models/acervo_view_model.dart';
 import 'acervo/widgets/acervo_screen.dart';
@@ -34,12 +36,13 @@ class ClienteShell extends StatelessWidget {
 
   void _abrirLivro(BuildContext context, Livro livro, int indiceCapa) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RotaDetalhe<void>(
         builder: (_) => ChangeNotifierProvider(
           create: (ctx) => LivroViewModel(
             acervo: ctx.read<AcervoRepository>(),
             reservas: ctx.read<ReservaRepository>(),
             livro: livro,
+            avisos: ctx.read<AvisoDeMudancas>(),
           ),
           child: LivroScreen(indiceCapa: indiceCapa),
         ),
@@ -56,8 +59,10 @@ class ClienteShell extends StatelessWidget {
       centroIcones: 22.0,
       abas: [
         (_) => ChangeNotifierProvider(
-          create: (ctx) =>
-              AcervoViewModel(acervo: ctx.read<AcervoRepository>()),
+          create: (ctx) => AcervoViewModel(
+            acervo: ctx.read<AcervoRepository>(),
+            avisos: ctx.read<AvisoDeMudancas>(),
+          ),
           builder: (ctx, _) => AcervoScreen(
             saudacao: 'Olá, ${usuario?.primeiroNome ?? ''}',
             aoAbrirLivro: (livro) => _abrirLivro(
@@ -68,13 +73,16 @@ class ClienteShell extends StatelessWidget {
           ),
         ),
         (_) => ChangeNotifierProvider(
-          create: (ctx) =>
-              ReservasViewModel(reservas: ctx.read<ReservaRepository>()),
+          create: (ctx) => ReservasViewModel(
+            reservas: ctx.read<ReservaRepository>(),
+            avisos: ctx.read<AvisoDeMudancas>(),
+          ),
           child: const ReservasScreen(),
         ),
         (_) => ChangeNotifierProvider(
           create: (ctx) => EmprestimosViewModel(
             emprestimos: ctx.read<EmprestimoRepository>(),
+            avisos: ctx.read<AvisoDeMudancas>(),
           ),
           child: const EmprestimosScreen(),
         ),
@@ -83,6 +91,7 @@ class ClienteShell extends StatelessWidget {
             sessao: ctx.read<SessaoViewModel>(),
             multas: ctx.read<MultaRepository>(),
             emprestimos: ctx.read<EmprestimoRepository>(),
+            avisos: ctx.read<AvisoDeMudancas>(),
           ),
           child: const ContaScreen(),
         ),

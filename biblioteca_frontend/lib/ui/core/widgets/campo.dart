@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/cores.dart';
@@ -23,6 +24,8 @@ class CampoTexto extends StatelessWidget {
     this.maiusculas = false,
     this.validador,
     this.mostrarErro = true,
+    this.formatadores,
+    this.sufixo,
   });
 
   final TextEditingController controller;
@@ -39,6 +42,12 @@ class CampoTexto extends StatelessWidget {
 
   /// false quando a tela já mostra a mensagem em outro lugar (só a borda fica vermelha).
   final bool mostrarErro;
+
+  /// Máscaras e limites do texto (ver `mascaras.dart`).
+  final List<TextInputFormatter>? formatadores;
+
+  /// Widget no fim do campo (ex.: botão de mostrar a senha).
+  final Widget? sufixo;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +77,7 @@ class CampoTexto extends StatelessWidget {
                     keyboardType: teclado,
                     textInputAction: acao,
                     onSubmitted: aoEnviar,
+                    inputFormatters: formatadores,
                     onChanged: (valor) {
                       // Depois do primeiro erro, revalida enquanto digita.
                       if (estado.hasError) estado.validate();
@@ -84,6 +94,7 @@ class CampoTexto extends StatelessWidget {
                     ),
                   ),
                 ),
+                ?sufixo,
               ],
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +9,7 @@ import '../../../core/widgets/botoes.dart';
 import '../../../core/widgets/campo.dart';
 import '../../../core/widgets/estado.dart';
 import '../../../core/widgets/icones.dart';
+import '../../../core/mascaras.dart';
 import '../../../core/validadores.dart';
 import '../view_models/cadastrar_livro_view_model.dart';
 
@@ -46,6 +48,7 @@ class CadastrarLivroScreen extends StatelessWidget {
       double espaco = 6.2,
       FormFieldValidator<String>? validador,
       bool mostrarErro = true,
+      List<TextInputFormatter>? formatadores,
     }) => CampoComLabel(
       label: label,
       espaco: espaco,
@@ -57,6 +60,7 @@ class CadastrarLivroScreen extends StatelessWidget {
         altura: _alturaCampo,
         validador: validador,
         mostrarErro: mostrarErro,
+        formatadores: formatadores,
       ),
     );
     return SafeArea(
@@ -73,10 +77,9 @@ class CadastrarLivroScreen extends StatelessWidget {
                   children: [
                     Text('Cadastrar livro', style: Tipo.tituloTela),
                     const Spacer(),
-                    BotaoTexto(
-                      'Exemplares',
+                    BotaoContorno(
+                      'Acessar Exemplares',
                       onPressed: aoVerExemplares,
-                      estilo: Tipo.w(14, 600),
                     ),
                   ],
                 ),
@@ -85,6 +88,7 @@ class CadastrarLivroScreen extends StatelessWidget {
                   'ISBN',
                   vm.isbn,
                   teclado: TextInputType.number,
+                  formatadores: mascaraIsbn,
                   validador: Validar.isbn,
                   // A linha de ajuda já diz se o ISBN é válido (como no design).
                   mostrarErro: false,
@@ -134,6 +138,10 @@ class CadastrarLivroScreen extends StatelessWidget {
                         teclado: TextInputType.number,
                         espaco: 5.9,
                         validador: Validar.ano,
+                        formatadores: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(4),
+                        ],
                       ),
                     ),
                   ],
@@ -151,7 +159,7 @@ class CadastrarLivroScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Exemplares iniciais',
+                          'Quantidade de exemplares iniciais',
                           style: Tipo.w(14, 400),
                         ),
                       ),

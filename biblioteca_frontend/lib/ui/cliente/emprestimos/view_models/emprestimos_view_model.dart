@@ -2,12 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/repositories/emprestimo_repository.dart';
 import '../../../../data/services/api_client.dart';
+import '../../../../data/services/aviso_de_mudancas.dart';
 import '../../../../domain/models/emprestimo.dart';
 import '../../../../domain/models/regras.dart';
+import '../../../core/view_models/recarrega_com_mudancas.dart';
 
 /// "Meus empréstimos": livros que estão com o cliente agora.
-class EmprestimosViewModel extends ChangeNotifier {
-  EmprestimosViewModel({required this._emprestimos});
+class EmprestimosViewModel extends ChangeNotifier with RecarregaComMudancas {
+  EmprestimosViewModel({required this._emprestimos, AvisoDeMudancas? avisos}) {
+    recarregarQuandoMudar(avisos, carregar);
+  }
 
   final EmprestimoRepository _emprestimos;
 

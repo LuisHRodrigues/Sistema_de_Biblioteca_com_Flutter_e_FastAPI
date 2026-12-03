@@ -2,12 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/repositories/acervo_repository.dart';
 import '../../../../data/services/api_client.dart';
+import '../../../../data/services/aviso_de_mudancas.dart';
 import '../../../../domain/models/exemplar.dart';
 import '../../../../domain/models/livro.dart';
+import '../../../core/view_models/recarrega_com_mudancas.dart';
 
 /// Gerenciar os exemplares de um livro.
-class ExemplaresViewModel extends ChangeNotifier {
-  ExemplaresViewModel({required this._acervo, required this._livro});
+class ExemplaresViewModel extends ChangeNotifier with RecarregaComMudancas {
+  ExemplaresViewModel({
+    required this._acervo,
+    required this._livro,
+    AvisoDeMudancas? avisos,
+  }) {
+    recarregarQuandoMudar(avisos, carregar);
+  }
 
   final AcervoRepository _acervo;
 

@@ -3,16 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/repositories/acervo_repository.dart';
 import '../../../../data/repositories/reserva_repository.dart';
 import '../../../../data/services/api_client.dart';
+import '../../../../data/services/aviso_de_mudancas.dart';
 import '../../../../domain/models/exemplar.dart';
 import '../../../../domain/models/livro.dart';
+import '../../../core/view_models/recarrega_com_mudancas.dart';
 
 /// Detalhe de um livro para o cliente: dados, exemplares e reserva.
-class LivroViewModel extends ChangeNotifier {
+class LivroViewModel extends ChangeNotifier with RecarregaComMudancas {
   LivroViewModel({
     required this._acervo,
     required this._reservas,
     required this._livro,
-  });
+    AvisoDeMudancas? avisos,
+  }) {
+    recarregarQuandoMudar(avisos, carregar);
+  }
 
   final AcervoRepository _acervo;
   final ReservaRepository _reservas;

@@ -17,9 +17,17 @@ class LoginViewModel extends ChangeNotifier {
   final formKey = GlobalKey<FormState>();
 
   bool _carregando = false;
+  bool _senhaVisivel = false;
   String? _erro;
 
   bool get carregando => _carregando;
+  bool get senhaVisivel => _senhaVisivel;
+
+  void alternarSenhaVisivel() {
+    _senhaVisivel = !_senhaVisivel;
+    notifyListeners();
+  }
+
   String? get erro => _erro;
 
   Future<void> entrar() async {

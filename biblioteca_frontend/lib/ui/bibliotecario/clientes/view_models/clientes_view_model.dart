@@ -4,10 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/repositories/cliente_repository.dart';
 import '../../../../data/services/api_client.dart';
+import '../../../../data/services/aviso_de_mudancas.dart';
 import '../../../../domain/models/cliente_resumo.dart';
+import '../../../core/view_models/recarrega_com_mudancas.dart';
 
-class ClientesViewModel extends ChangeNotifier {
-  ClientesViewModel({required this._clientes});
+class ClientesViewModel extends ChangeNotifier with RecarregaComMudancas {
+  ClientesViewModel({required this._clientes, AvisoDeMudancas? avisos}) {
+    recarregarQuandoMudar(avisos, carregar);
+  }
 
   final ClienteRepository _clientes;
   final busca = TextEditingController();

@@ -5,17 +5,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/repositories/acervo_repository.dart';
 import '../../../../data/repositories/emprestimo_repository.dart';
 import '../../../../data/services/api_client.dart';
+import '../../../../data/services/aviso_de_mudancas.dart';
 import '../../../../domain/models/cliente_resumo.dart';
 import '../../../../domain/models/exemplar.dart';
 import '../../../../domain/models/regras.dart';
+import '../../../core/view_models/recarrega_com_mudancas.dart';
 
 /// Realizar empréstimo: escolher cliente, ler o código do exemplar e confirmar.
-class EmprestarViewModel extends ChangeNotifier {
+class EmprestarViewModel extends ChangeNotifier with RecarregaComMudancas {
   EmprestarViewModel({
     required this._acervo,
     required this._emprestimos,
     DateTime Function()? hoje,
-  }) : _hoje = hoje ?? DateTime.now;
+    AvisoDeMudancas? avisos,
+  }) : _hoje = hoje ?? DateTime.now {
+    // Se um exemplar já está na tela, confere de novo se ainda está disponível.
+    recarregarQuandoMudar(avisos, () async {
+      if (_exemplar != null) await buscarExemplar();
+    });
+  }
 
   final AcervoRepository _acervo;
   final EmprestimoRepository _emprestimos;

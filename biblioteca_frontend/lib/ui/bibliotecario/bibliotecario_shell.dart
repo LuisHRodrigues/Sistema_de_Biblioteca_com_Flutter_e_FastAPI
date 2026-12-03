@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import '../../data/repositories/acervo_repository.dart';
 import '../../data/repositories/cliente_repository.dart';
 import '../../data/repositories/emprestimo_repository.dart';
+import '../../data/services/aviso_de_mudancas.dart';
 import '../../domain/models/cliente_resumo.dart';
 import '../../domain/models/livro.dart';
 import '../../domain/models/usuario.dart';
 import '../cliente/acervo/view_models/acervo_view_model.dart';
 import '../cliente/acervo/widgets/acervo_screen.dart';
 import '../core/sessao/sessao_view_model.dart';
+import '../core/transicoes.dart';
 import '../core/widgets/shell_com_abas.dart';
 import '../core/widgets/voltar.dart';
 import 'bibliotecario_itens.dart';
@@ -21,7 +23,6 @@ import 'clientes/widgets/cliente_form_screen.dart';
 import 'clientes/widgets/clientes_screen.dart';
 import 'devolver/view_models/devolver_view_model.dart';
 import 'devolver/widgets/devolver_screen.dart';
-import 'devolver/widgets/leitor_codigo_screen.dart';
 import 'emprestar/view_models/emprestar_view_model.dart';
 import 'emprestar/widgets/emprestar_screen.dart';
 import 'exemplares/view_models/exemplares_view_model.dart';
@@ -38,10 +39,12 @@ class BibliotecarioShell extends StatelessWidget {
   /// Abre a lista de clientes para escolher um; devolve o escolhido com pop.
   static Future<ClienteResumo?> _escolherCliente(BuildContext context) =>
       Navigator.of(context).push<ClienteResumo>(
-        MaterialPageRoute(
+        RotaEscolha(
           builder: (_) => ChangeNotifierProvider(
-            create: (ctx) =>
-                ClientesViewModel(clientes: ctx.read<ClienteRepository>()),
+            create: (ctx) => ClientesViewModel(
+              clientes: ctx.read<ClienteRepository>(),
+              avisos: ctx.read<AvisoDeMudancas>(),
+            ),
             builder: (ctx, _) => ClientesScreen(
               modoSelecao: true,
               aoAbrirCliente: (c) => Navigator.of(ctx).pop(c),
@@ -55,16 +58,16 @@ class BibliotecarioShell extends StatelessWidget {
     Usuario? cliente,
   ]) async {
     final lista = context.read<ClientesViewModel>();
-    final mudou = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider(
-          create: (ctx) => ClienteFormViewModel(
-            clientes: ctx.read<ClienteRepository>(),
-            cliente: cliente,
-          ),
-          child: const ClienteFormScreen(),
-        ),
+    Widget tela(BuildContext _) => ChangeNotifierProvider(
+      create: (ctx) => ClienteFormViewModel(
+        clientes: ctx.read<ClienteRepository>(),
+        cliente: cliente,
       ),
+      child: const ClienteFormScreen(),
+    );
+    // Novo cliente sobe como uma folha; editar entra como detalhe.
+    final mudou = await Navigator.of(context).push<bool>(
+      cliente == null ? RotaEscolha(builder: tela) : RotaDetalhe(builder: tela),
     );
     if (mudou == true) await lista.carregar();
   }
@@ -75,11 +78,12 @@ class BibliotecarioShell extends StatelessWidget {
     int indiceCapa,
   ) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RotaDetalhe<void>(
         builder: (_) => ChangeNotifierProvider(
           create: (ctx) => ExemplaresViewModel(
             acervo: ctx.read<AcervoRepository>(),
             livro: livro,
+            avisos: ctx.read<AvisoDeMudancas>(),
           ),
           child: ExemplaresScreen(indiceCapa: indiceCapa),
         ),
@@ -89,11 +93,13 @@ class BibliotecarioShell extends StatelessWidget {
 
   static void _escolherLivro(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      RotaEscolha<void>(
         builder: (_) => Scaffold(
           body: ChangeNotifierProvider(
-            create: (ctx) =>
-                AcervoViewModel(acervo: ctx.read<AcervoRepository>()),
+            create: (ctx) => AcervoViewModel(
+              acervo: ctx.read<AcervoRepository>(),
+              avisos: ctx.read<AvisoDeMudancas>(),
+            ),
             builder: (ctx, _) => AcervoScreen(
               titulo: 'Exemplares',
               voltar: const BotaoVoltar(),
@@ -120,6 +126,7 @@ class BibliotecarioShell extends StatelessWidget {
           create: (ctx) => InicioViewModel(
             sessao: ctx.read<SessaoViewModel>(),
             emprestimos: ctx.read<EmprestimoRepository>(),
+            avisos: ctx.read<AvisoDeMudancas>(),
           ),
           builder: (ctx, _) => InicioScreen(
             aoNovoEmprestimo: () =>
@@ -134,18 +141,16 @@ class BibliotecarioShell extends StatelessWidget {
           create: (ctx) => EmprestarViewModel(
             acervo: ctx.read<AcervoRepository>(),
             emprestimos: ctx.read<EmprestimoRepository>(),
+            avisos: ctx.read<AvisoDeMudancas>(),
           ),
           child: const EmprestarScreen(escolherCliente: _escolherCliente),
         ),
         (_) => ChangeNotifierProvider(
-          create: (ctx) =>
-              DevolverViewModel(emprestimos: ctx.read<EmprestimoRepository>()),
-          child: DevolverScreen(
-            lerComCamera: (ctx) =>
-                Navigator.of(ctx, rootNavigator: true).push<String>(
-                  MaterialPageRoute(builder: (_) => const LeitorCodigoScreen()),
-                ),
+          create: (ctx) => DevolverViewModel(
+            emprestimos: ctx.read<EmprestimoRepository>(),
+            avisos: ctx.read<AvisoDeMudancas>(),
           ),
+          child: const DevolverScreen(),
         ),
         (_) => ChangeNotifierProvider(
           create: (ctx) =>
@@ -156,8 +161,10 @@ class BibliotecarioShell extends StatelessWidget {
           ),
         ),
         (_) => ChangeNotifierProvider(
-          create: (ctx) =>
-              ClientesViewModel(clientes: ctx.read<ClienteRepository>()),
+          create: (ctx) => ClientesViewModel(
+            clientes: ctx.read<ClienteRepository>(),
+            avisos: ctx.read<AvisoDeMudancas>(),
+          ),
           builder: (ctx, _) => ClientesScreen(
             aoNovoCliente: () => _abrirFormCliente(ctx),
             aoAbrirCliente: (c) => _abrirFormCliente(ctx, c.cliente),

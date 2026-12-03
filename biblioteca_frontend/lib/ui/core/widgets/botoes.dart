@@ -113,6 +113,41 @@ class BotaoSecundario extends StatelessWidget {
   );
 }
 
+/// Botão compacto com borda escura e sombra suave, para ações em cabeçalhos
+/// que precisam parecer clicáveis (ex.: "Exemplares" no Acervo).
+class BotaoContorno extends StatelessWidget {
+  const BotaoContorno(this.texto, {super.key, this.onPressed, this.estilo});
+
+  final String texto;
+  final VoidCallback? onPressed;
+  final TextStyle? estilo;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onPressed,
+    child: MouseRegion(
+      cursor: onPressed == null ? MouseCursor.defer : SystemMouseCursors.click,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: Cores.superficie,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: Cores.texto),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x26000000),
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Text(texto, style: estilo ?? Tipo.w(14, 600)),
+      ),
+    ),
+  );
+}
+
 /// Link de texto ("Esqueci minha senha").
 class BotaoTexto extends StatelessWidget {
   const BotaoTexto(this.texto, {super.key, this.onPressed, this.estilo});

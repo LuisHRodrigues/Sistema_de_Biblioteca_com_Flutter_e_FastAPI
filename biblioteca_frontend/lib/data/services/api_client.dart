@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'aviso_de_mudancas.dart';
+
 /// Erro devolvido pela API. `codigo` vem de {"detail": {"codigo": ...}}.
 class ApiException implements Exception {
   const ApiException(this.status, this.codigo, this.mensagem);
@@ -16,11 +18,18 @@ class ApiException implements Exception {
 
 /// Cliente HTTP da API: põe o token nas requisições e converte erros em [ApiException].
 class ApiClient {
-  ApiClient({required this.baseUrl, http.Client? cliente})
-    : _http = cliente ?? http.Client();
+  ApiClient({
+    required this.baseUrl,
+    http.Client? cliente,
+    AvisoDeMudancas? avisos,
+  }) : _http = cliente ?? http.Client(),
+       avisos = avisos ?? AvisoDeMudancas();
 
   final String baseUrl;
   final http.Client _http;
+
+  /// Recebe um aviso a cada alteração feita com sucesso (ver [_enviar]).
+  final AvisoDeMudancas avisos;
   String? token;
 
   /// Chamado quando a API recusa o token (expirado ou inválido).
@@ -40,8 +49,10 @@ class ApiClient {
         .replace(queryParameters: limpa.isEmpty ? null : limpa);
   }
 
-  Future<dynamic> get(String caminho, {Map<String, String?>? query}) =>
-      _enviar(() => _http.get(_uri(caminho, query), headers: _cabecalhos));
+  Future<dynamic> get(String caminho, {Map<String, String?>? query}) => _enviar(
+    () => _http.get(_uri(caminho, query), headers: _cabecalhos),
+    altera: false,
+  );
 
   Future<dynamic> post(String caminho, [Object? corpo]) => _enviar(
     () => _http.post(
@@ -49,6 +60,7 @@ class ApiClient {
       headers: _cabecalhos,
       body: jsonEncode(corpo ?? {}),
     ),
+    altera: _alteraDados(caminho),
   );
 
   Future<dynamic> patch(String caminho, [Object? corpo]) => _enviar(
@@ -57,12 +69,22 @@ class ApiClient {
       headers: _cabecalhos,
       body: jsonEncode(corpo ?? {}),
     ),
+    altera: _alteraDados(caminho),
   );
 
-  Future<dynamic> delete(String caminho) =>
-      _enviar(() => _http.delete(_uri(caminho), headers: _cabecalhos));
+  Future<dynamic> delete(String caminho) => _enviar(
+    () => _http.delete(_uri(caminho), headers: _cabecalhos),
+    altera: _alteraDados(caminho),
+  );
 
-  Future<dynamic> _enviar(Future<http.Response> Function() requisicao) async {
+  /// POST, PATCH e DELETE mudam dados, menos login e recuperação de senha.
+  static bool _alteraDados(String caminho) => !caminho.startsWith('/auth/');
+
+  /// [altera]: se der certo, avisa as telas abertas ([avisos]).
+  Future<dynamic> _enviar(
+    Future<http.Response> Function() requisicao, {
+    required bool altera,
+  }) async {
     final http.Response resposta;
     try {
       resposta = await requisicao();
@@ -75,7 +97,10 @@ class ApiClient {
     }
     final texto = utf8.decode(resposta.bodyBytes);
     final corpo = texto.isEmpty ? null : jsonDecode(texto);
-    if (resposta.statusCode >= 200 && resposta.statusCode < 300) return corpo;
+    if (resposta.statusCode >= 200 && resposta.statusCode < 300) {
+      if (altera) avisos.avisar();
+      return corpo;
+    }
     if (resposta.statusCode == 401 && token != null) aoExpirarSessao?.call();
     throw _erro(resposta.statusCode, corpo);
   }

@@ -7,6 +7,7 @@ import '../../../core/widgets/botoes.dart';
 import '../../../core/widgets/campo.dart';
 import '../../../core/widgets/estado.dart';
 import '../../../core/widgets/voltar.dart';
+import '../../../core/mascaras.dart';
 import '../../../core/validadores.dart';
 import '../view_models/cliente_form_view_model.dart';
 
@@ -73,7 +74,7 @@ class ClienteFormScreen extends StatelessWidget {
                     child: BotaoVoltar(),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 30.7),
                 Text(
                   vm.editando ? 'Editar cliente' : 'Novo cliente',
                   style: Tipo.tituloTela,
@@ -103,6 +104,8 @@ class ClienteFormScreen extends StatelessWidget {
                       controller: vm.cpf,
                       validador: Validar.cpf,
                       teclado: TextInputType.number,
+                      formatadores: const [Mascara.cpf],
+                      dica: '000.000.000-00',
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -112,7 +115,9 @@ class ClienteFormScreen extends StatelessWidget {
                   campo: CampoTexto(
                     controller: vm.telefone,
                     validador: Validar.telefone,
-                    teclado: TextInputType.phone,
+                    teclado: TextInputType.number,
+                    formatadores: const [Mascara.telefone],
+                    dica: '(00) 00000-0000',
                   ),
                 ),
                 const SizedBox(height: 16),

@@ -2,12 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/repositories/emprestimo_repository.dart';
 import '../../../../data/services/api_client.dart';
+import '../../../../data/services/aviso_de_mudancas.dart';
 import '../../../../domain/models/painel.dart';
 import '../../../../domain/models/usuario.dart';
 import '../../../core/sessao/sessao_view_model.dart';
+import '../../../core/view_models/recarrega_com_mudancas.dart';
 
-class InicioViewModel extends ChangeNotifier {
-  InicioViewModel({required this._sessao, required this._emprestimos});
+class InicioViewModel extends ChangeNotifier with RecarregaComMudancas {
+  InicioViewModel({
+    required this._sessao,
+    required this._emprestimos,
+    AvisoDeMudancas? avisos,
+  }) {
+    recarregarQuandoMudar(avisos, carregar);
+  }
 
   final SessaoViewModel _sessao;
   final EmprestimoRepository _emprestimos;
