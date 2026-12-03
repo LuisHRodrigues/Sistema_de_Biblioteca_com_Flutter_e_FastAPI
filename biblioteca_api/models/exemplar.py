@@ -1,4 +1,13 @@
+from enum import StrEnum
+
 from pydantic import BaseModel, Field
+
+
+class StatusExemplar(StrEnum):
+    DISPONIVEL = "disponível"
+    EMPRESTADO = "emprestado"
+    INDISPONIVEL = "indisponível"  # em manutenção, extraviado etc.
+
 
 class Exemplar(BaseModel):
     codigo: str = Field(
@@ -7,7 +16,8 @@ class Exemplar(BaseModel):
         examples=["AB-1234"],
         title="Código do Exemplar"
     )
-    status: str
+    isbn: str = Field(description="ISBN do livro ao qual o exemplar pertence")
+    status: StatusExemplar = StatusExemplar.DISPONIVEL
 
     def estaDisponivel(self) -> bool:
         if self.status.lower() == "disponível":
