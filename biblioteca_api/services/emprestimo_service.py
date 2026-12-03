@@ -9,12 +9,31 @@ from core.erros import ErroNegocio, NaoEncontrado
 from models.emprestimo import Emprestimo
 from models.exemplar import StatusExemplar
 from models.reserva import StatusReserva
-from schemas.emprestimo import DevolucaoSaida, EmprestimoSaida
+from schemas.emprestimo import DevolucaoPrevista, DevolucaoSaida, EmprestimoSaida, Painel
 from services import acervo_service, cliente_service, multa_service, reserva_service
+from services.consultas import livros_por_isbn, nomes_por_id
 
 
-def saida(emprestimo: Emprestimo) -> EmprestimoSaida:
-    return EmprestimoSaida(**emprestimo.model_dump(), dias_atraso=emprestimo.calcularAtraso(hoje()))
+async def saidas(emprestimos: list[Emprestimo]) -> list[EmprestimoSaida]:
+    """Empréstimos com dias de atraso, título/autor do livro e nome do cliente."""
+    livros = await livros_por_isbn({e.isbn for e in emprestimos})
+    nomes = await nomes_por_id({e.cliente_id for e in emprestimos})
+    resultado = []
+    for e in emprestimos:
+        livro = livros.get(e.isbn)
+        resultado.append(EmprestimoSaida(
+            **e.model_dump(),
+            dias_atraso=e.calcularAtraso(hoje()),
+            titulo=livro.titulo if livro else "",
+            autor=livro.autor if livro else "",
+            cliente_nome=nomes.get(e.cliente_id, ""),
+        ))
+    return resultado
+
+
+async def saida(emprestimo: Emprestimo) -> EmprestimoSaida:
+    [s] = await saidas([emprestimo])
+    return s
 
 
 async def buscar(id: int) -> Emprestimo:
@@ -138,7 +157,11 @@ async def devolver(id: int) -> DevolucaoSaida:
         multa = await multa_service.criar(emprestimo.id, emprestimo.cliente_id, atraso * settings.multa_por_dia)
 
     reserva = await reserva_service.notificar_proximo(emprestimo.isbn)  # opt [Há reserva para o livro]
-    return DevolucaoSaida(emprestimo=saida(emprestimo), multa=multa, reserva_notificada=reserva)
+    return DevolucaoSaida(
+        emprestimo=await saida(emprestimo),
+        multa=(await multa_service.saidas([multa]))[0] if multa else None,
+        reserva_notificada=(await reserva_service.saidas([reserva]))[0] if reserva else None,
+    )
 
 
 async def devolver_por_exemplar(codigo: str) -> DevolucaoSaida:
@@ -157,3 +180,24 @@ async def listar(cliente_id: int | None = None, apenas_abertos: bool = False) ->
         filtro["data_devolucao"] = None
     docs = await get_db().emprestimos.find(filtro).sort("_id", -1).to_list()
     return [Emprestimo.model_validate(de_doc(d)) for d in docs]
+
+
+async def painel() -> Painel:
+    """Números e devoluções do dia para a tela inicial do bibliotecário."""
+    db = get_db()
+    hoje_iso = hoje().isoformat()
+    abertos = {"data_devolucao": None}
+    devolucoes = await db.emprestimos.find(abertos | {"data_prevista": hoje_iso}).sort("_id").to_list()
+    previstas = await saidas([Emprestimo.model_validate(de_doc(d)) for d in devolucoes])
+    com_fila = set(await db.reservas.distinct(
+        "isbn", {"isbn": {"$in": [e.isbn for e in previstas]}, "status": StatusReserva.ATIVA}
+    ))
+    return Painel(
+        emprestimos_ativos=await db.emprestimos.count_documents(abertos),
+        em_atraso=await db.emprestimos.count_documents(abertos | {"data_prevista": {"$lt": hoje_iso}}),
+        reservas_na_fila=await db.reservas.count_documents(
+            {"status": {"$in": [StatusReserva.ATIVA, StatusReserva.NOTIFICADA]}}
+        ),
+        multas_pendentes=await db.multas.count_documents({"paga": False}),
+        devolucoes_hoje=[DevolucaoPrevista(**e.model_dump(), tem_fila=e.isbn in com_fila) for e in previstas],
+    )

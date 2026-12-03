@@ -1,13 +1,15 @@
 import re
+from datetime import date
 
 from pymongo.errors import DuplicateKeyError
 
 from core.database import get_db, proximo_id
+from core.datas import hoje
 from core.erros import ErroNegocio, NaoEncontrado
 from models.cliente import Cliente
 from models.usuario import Usuario
 from models.reserva import STATUS_RESERVA_EM_ABERTO, StatusReserva
-from schemas.cliente import ClienteAtualizacao, ClienteEntrada
+from schemas.cliente import ClienteAtualizacao, ClienteEntrada, ClienteResumo
 from services.usuario_service import usuario_de_doc
 
 
@@ -75,3 +77,43 @@ async def remover(id: int) -> None:
         {"$set": {"status": StatusReserva.CANCELADA}},
     )
     await db.usuarios.delete_one({"_id": id})
+
+
+async def resumos(clientes: list[Cliente]) -> list[ClienteResumo]:
+    """Situação de cada cliente (empréstimos, atrasos, reservas e multas) em poucas consultas."""
+    db = get_db()
+    ids = [c.id for c in clientes]
+    hoje_iso = hoje().isoformat()
+    emprestimos = await db.emprestimos.find(
+        {"cliente_id": {"$in": ids}, "data_devolucao": None}, {"cliente_id": 1, "data_prevista": 1}
+    ).to_list()
+    reservas = await (await db.reservas.aggregate([
+        {"$match": {"cliente_id": {"$in": ids}, "status": {"$in": list(STATUS_RESERVA_EM_ABERTO)}}},
+        {"$group": {"_id": "$cliente_id", "n": {"$sum": 1}}},
+    ])).to_list()
+    multas = await (await db.multas.aggregate([
+        {"$match": {"cliente_id": {"$in": ids}, "paga": False}},
+        {"$group": {"_id": "$cliente_id", "n": {"$sum": 1}, "total": {"$sum": "$valor"}}},
+    ])).to_list()
+    n_reservas = {r["_id"]: r["n"] for r in reservas}
+    por_multa = {m["_id"]: m for m in multas}
+
+    resultado = []
+    for c in clientes:
+        do_cliente = [e for e in emprestimos if e["cliente_id"] == c.id]
+        atrasos = [
+            (hoje() - date.fromisoformat(e["data_prevista"])).days
+            for e in do_cliente if e["data_prevista"] < hoje_iso
+        ]
+        multa = por_multa.get(c.id, {})
+        resultado.append(ClienteResumo(
+            **c.model_dump(exclude={"tipo"}),
+            senha_hash=c.senha_hash,
+            emprestimos_ativos=len(do_cliente),
+            emprestimos_atrasados=len(atrasos),
+            maior_atraso_dias=max(atrasos, default=0),
+            reservas_ativas=n_reservas.get(c.id, 0),
+            multas_pendentes=multa.get("n", 0),
+            multas_pendentes_total=round(multa.get("total", 0.0), 2),
+        ))
+    return resultado

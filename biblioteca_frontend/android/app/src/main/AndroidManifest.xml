@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Acesso à API e câmera para ler o código do exemplar na devolução. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="biblioteca_frontend"
+        android:label="Biblioteca"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

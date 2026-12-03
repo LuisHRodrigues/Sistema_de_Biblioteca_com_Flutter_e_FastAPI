@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Field, field_validator
+from typing import Any
+
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 def isbn_valido(isbn: str) -> str:
@@ -27,6 +29,16 @@ class Livro(BaseModel):
     autor: str = Field(min_length=1)
     editora: str = Field(min_length=1)
     ano: int = Field(ge=1, le=9999)
+    isbn_formatado: str | None = Field(
+        default=None, description="ISBN como foi digitado (com hífens), só para exibição"
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def guardar_formato_do_isbn(cls, dados: Any) -> Any:
+        if isinstance(dados, dict) and dados.get("isbn") and not dados.get("isbn_formatado"):
+            dados = {**dados, "isbn_formatado": dados["isbn"]}
+        return dados
 
     @field_validator("isbn")
     @classmethod

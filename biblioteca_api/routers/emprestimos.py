@@ -13,12 +13,12 @@ router = APIRouter(prefix="/emprestimos", tags=["Empréstimos"])
 )
 async def realizar(dados: EmprestimoEntrada, bibliotecario: BibliotecarioAtual):
     emprestimo = await emprestimo_service.realizar(dados.cliente_id, dados.exemplar_codigo, bibliotecario.id)
-    return emprestimo_service.saida(emprestimo)
+    return await emprestimo_service.saida(emprestimo)
 
 
 @router.get("", response_model=list[EmprestimoSaida])
 async def listar(_: BibliotecarioAtual, cliente_id: int | None = None, abertos: bool = False):
-    return [emprestimo_service.saida(e) for e in await emprestimo_service.listar(cliente_id, abertos)]
+    return await emprestimo_service.saidas(await emprestimo_service.listar(cliente_id, abertos))
 
 
 @router.patch(
@@ -26,7 +26,7 @@ async def listar(_: BibliotecarioAtual, cliente_id: int | None = None, abertos: 
     responses={422: {"description": "Motivo da recusa em detail.codigo / detail.mensagem"}},
 )
 async def renovar(id: int, cliente: ClienteAtual):
-    return emprestimo_service.saida(await emprestimo_service.renovar(id, cliente.id))
+    return await emprestimo_service.saida(await emprestimo_service.renovar(id, cliente.id))
 
 
 @router.patch("/{id}/devolver", response_model=DevolucaoSaida)

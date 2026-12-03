@@ -28,8 +28,21 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_SENHA: ${ADMIN_SENHA}
       CONTAS_DEMO: ${CONTAS_DEMO:-true}
+      ACERVO_DEMO: ${ACERVO_DEMO:-true}
     ports:
       - "8000:8000"
+
+  web:
+    build:
+      context: ./biblioteca_frontend
+      args:
+        # Endereço da API como o navegador enxerga (a API publica a porta 8000).
+        API_URL: ${WEB_API_URL:-http://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
 
 volumes:
   mongo_dados:

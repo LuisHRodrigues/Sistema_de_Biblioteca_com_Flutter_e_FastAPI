@@ -31,5 +31,8 @@ class Settings(BaseSettings):
     # Desligue com CONTAS_DEMO=false em qualquer ambiente real.
     contas_demo: bool = True
 
+    # Livros de demonstração, cadastrados na inicialização se o acervo estiver vazio.
+    acervo_demo: bool = True
+
 
 settings = Settings()
