@@ -28,6 +28,7 @@ class Livro(BaseModel):
     autor: str = Field(min_length=1)
     editora: str = Field(min_length=1)
     ano: int = Field(ge=1, le=9999)
+    capa_url: str | None = Field(default=None, description="Imagem da capa, buscada na Open Library")
     isbn_formatado: str | None = Field(
         default=None, description="ISBN como foi digitado (com hífens), só para exibição"
     )

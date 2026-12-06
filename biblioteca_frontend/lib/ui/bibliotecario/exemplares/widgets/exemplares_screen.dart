@@ -195,6 +195,7 @@ class _ExemplaresScreenState extends State<ExemplaresScreen> {
                   children: [
                     CapaLivro(
                       indice: widget.indiceCapa,
+                      url: livro.capaUrl,
                       largura: 56.7,
                       altura: 80,
                       raio: 4,

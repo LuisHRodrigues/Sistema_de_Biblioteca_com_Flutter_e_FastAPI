@@ -14,6 +14,7 @@ class EmprestimoSaida(Emprestimo):
     dias_atraso: int
     titulo: str
     autor: str
+    capa_url: str | None = None
     cliente_nome: str
 
 

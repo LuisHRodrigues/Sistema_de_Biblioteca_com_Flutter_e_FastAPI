@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from core import database
 from core.erros import ErroNegocio, tratar_erro_negocio
 from routers import auth, clientes, emprestimos, exemplares, livros, me, multas, painel, reservas
-from services import acervo_service, usuario_service
+from services import acervo_service, capa_service, usuario_service
 
 logging.basicConfig(level=logging.INFO)
 
@@ -19,7 +19,10 @@ async def lifespan(_: FastAPI):
     await usuario_service.criar_admin_inicial()
     await usuario_service.criar_contas_demo()
     await acervo_service.criar_acervo_demo()
+    tarefa_capas = capa_service.preencher_capas_em_segundo_plano()
     yield
+    if tarefa_capas:
+        tarefa_capas.cancel()
     await database.desconectar()
 
 

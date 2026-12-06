@@ -9,6 +9,7 @@ class Livro {
     this.totalExemplares = 0,
     this.exemplaresDisponiveis = 0,
     this.reservasNaFila = 0,
+    this.capaUrl,
   });
 
   final String isbn;
@@ -20,6 +21,9 @@ class Livro {
   final int totalExemplares;
   final int exemplaresDisponiveis;
   final int reservasNaFila;
+
+  /// Imagem da capa; null se não foi encontrada.
+  final String? capaUrl;
 
   bool get disponivel => exemplaresDisponiveis > 0;
 
@@ -33,5 +37,6 @@ class Livro {
     totalExemplares: (json['total_exemplares'] ?? 0) as int,
     exemplaresDisponiveis: (json['exemplares_disponiveis'] ?? 0) as int,
     reservasNaFila: (json['reservas_na_fila'] ?? 0) as int,
+    capaUrl: json['capa_url'] as String?,
   );
 }

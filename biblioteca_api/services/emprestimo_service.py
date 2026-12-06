@@ -26,6 +26,7 @@ async def saidas(emprestimos: list[Emprestimo]) -> list[EmprestimoSaida]:
             dias_atraso=e.calcularAtraso(hoje()),
             titulo=livro.titulo if livro else "",
             autor=livro.autor if livro else "",
+            capa_url=livro.capa_url if livro else None,
             cliente_nome=nomes.get(e.cliente_id, ""),
         ))
     return resultado

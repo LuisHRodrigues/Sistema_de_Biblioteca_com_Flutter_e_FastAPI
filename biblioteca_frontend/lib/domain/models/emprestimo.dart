@@ -15,6 +15,7 @@ class Emprestimo {
     required this.clienteNome,
     this.dataDevolucao,
     this.temFila = false,
+    this.capaUrl,
   });
 
   final int id;
@@ -29,6 +30,7 @@ class Emprestimo {
   final String titulo;
   final String autor;
   final String clienteNome;
+  final String? capaUrl;
 
   /// Há fila de reserva. Só vem no painel.
   final bool temFila;
@@ -50,5 +52,6 @@ class Emprestimo {
     autor: (json['autor'] ?? '') as String,
     clienteNome: (json['cliente_nome'] ?? '') as String,
     temFila: (json['tem_fila'] ?? false) as bool,
+    capaUrl: json['capa_url'] as String?,
   );
 }

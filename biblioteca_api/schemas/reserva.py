@@ -12,4 +12,5 @@ class ReservaSaida(BaseModel):
     posicao: int | None = None  # posição na fila; None se não está ativa
     titulo: str
     autor: str
+    capa_url: str | None = None
     cliente_nome: str

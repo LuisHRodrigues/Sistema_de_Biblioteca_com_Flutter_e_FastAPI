@@ -122,7 +122,12 @@ class _CardEmprestimo extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CapaLivro(indice: indiceCapa, largura: 45, altura: 65),
+              CapaLivro(
+                indice: indiceCapa,
+                url: emprestimo.capaUrl,
+                largura: 45,
+                altura: 65,
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

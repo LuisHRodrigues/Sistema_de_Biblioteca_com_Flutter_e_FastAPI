@@ -42,7 +42,7 @@ class LivroCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CapaLivro(indice: indice),
+            CapaLivro(indice: indice, url: livro.capaUrl),
             const SizedBox(width: 15.7),
             Expanded(
               child: Column(

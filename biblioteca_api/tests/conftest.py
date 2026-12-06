@@ -20,6 +20,7 @@ os.environ["ADMIN_EMAIL"] = "admin@biblioteca.com"
 os.environ["ADMIN_SENHA"] = "admin123"
 os.environ["CONTAS_DEMO"] = "false"
 os.environ["ACERVO_DEMO"] = "false"
+os.environ["BUSCAR_CAPAS"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
 from pymongo import MongoClient  # noqa: E402

@@ -33,5 +33,8 @@ class Settings(BaseSettings):
     # Livros de exemplo, cadastrados se o acervo estiver vazio.
     acervo_demo: bool = True
 
+    # Busca capas na Open Library. Desligue se a API não tiver internet.
+    buscar_capas: bool = True
+
 
 settings = Settings()
