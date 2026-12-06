@@ -47,7 +47,7 @@ class _BotaoBase extends StatelessWidget {
                     color: corTexto,
                   ),
                 )
-              // Botões baixos (dentro de cards) usam texto menor, como no design.
+              // Botão baixo (em cards) usa texto menor.
               : Text(
                   texto,
                   style: (altura < 48 ? Tipo.w(14, 600) : Tipo.botao).copyWith(
@@ -60,7 +60,7 @@ class _BotaoBase extends StatelessWidget {
   }
 }
 
-/// Botão escuro (ação principal).
+/// Botão escuro, para a ação principal.
 class BotaoPrimario extends StatelessWidget {
   const BotaoPrimario(
     this.texto, {
@@ -86,7 +86,7 @@ class BotaoPrimario extends StatelessWidget {
   );
 }
 
-/// Botão branco com borda (ação secundária).
+/// Botão branco com borda, para ações secundárias.
 class BotaoSecundario extends StatelessWidget {
   const BotaoSecundario(
     this.texto, {
@@ -113,8 +113,7 @@ class BotaoSecundario extends StatelessWidget {
   );
 }
 
-/// Botão compacto com borda escura e sombra suave, para ações em cabeçalhos
-/// que precisam parecer clicáveis (ex.: "Exemplares" no Acervo).
+/// Botão pequeno com borda e sombra, para cabeçalhos.
 class BotaoContorno extends StatelessWidget {
   const BotaoContorno(this.texto, {super.key, this.onPressed, this.estilo});
 
@@ -148,7 +147,7 @@ class BotaoContorno extends StatelessWidget {
   );
 }
 
-/// Link de texto ("Esqueci minha senha").
+/// Texto clicável, como um link.
 class BotaoTexto extends StatelessWidget {
   const BotaoTexto(this.texto, {super.key, this.onPressed, this.estilo});
 

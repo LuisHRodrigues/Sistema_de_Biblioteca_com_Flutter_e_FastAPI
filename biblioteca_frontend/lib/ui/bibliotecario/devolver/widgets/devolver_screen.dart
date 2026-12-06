@@ -38,7 +38,7 @@ class _DevolverScreenState extends State<DevolverScreen> {
     super.dispose();
   }
 
-  /// Sobe até o topo para mostrar o resultado da devolução.
+  /// Rola até o topo para mostrar o resultado.
   void _mostrarResultado() {
     if (mounted && _rolagem.hasClients) {
       _rolagem.animateTo(
@@ -55,7 +55,7 @@ class _DevolverScreenState extends State<DevolverScreen> {
     _mostrarResultado();
   }
 
-  /// Pop-up de confirmação ao tocar num empréstimo da lista.
+  /// Pede confirmação antes de devolver.
   Future<void> _confirmarEmprestimo(Emprestimo e) async {
     final vm = context.read<DevolverViewModel>();
     final confirmar = await showDialog<bool>(
@@ -200,7 +200,7 @@ class _DevolverScreenState extends State<DevolverScreen> {
   }
 }
 
-/// Livro emprestado: título, código do exemplar, cliente e se está no prazo.
+/// Card de um empréstimo aberto.
 class _CardEmprestimoAtivo extends StatelessWidget {
   const _CardEmprestimoAtivo({required this.emprestimo, this.onTap});
 
@@ -379,7 +379,7 @@ class _Resultado extends StatelessWidget {
   }
 }
 
-/// Caixa cinza com o quadradinho colorido à esquerda (multa, reserva).
+/// Caixa de aviso (multa, reserva) com marcador colorido.
 class _Caixa extends StatelessWidget {
   const _Caixa({
     required this.cor,

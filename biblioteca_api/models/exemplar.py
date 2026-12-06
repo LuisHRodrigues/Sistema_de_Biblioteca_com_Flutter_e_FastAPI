@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 class StatusExemplar(StrEnum):
     DISPONIVEL = "disponível"
     EMPRESTADO = "emprestado"
-    INDISPONIVEL = "indisponível"  # em manutenção, extraviado etc.
+    INDISPONIVEL = "indisponível"  # fora de circulação (manutenção, extravio)
 
 
 class Exemplar(BaseModel):

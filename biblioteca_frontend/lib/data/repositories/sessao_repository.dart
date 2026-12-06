@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/usuario.dart';
 
-/// Login guardado no aparelho: o token da API e os dados do usuário.
+/// Login salvo no aparelho: token e dados do usuário.
 class SessaoSalva {
   const SessaoSalva({required this.token, required this.usuario});
 
@@ -12,14 +12,14 @@ class SessaoSalva {
   final Usuario usuario;
 }
 
-/// Persistência da sessão, para o app abrir já logado.
+/// Salva a sessão para o app abrir já logado.
 abstract interface class SessaoRepository {
   Future<SessaoSalva?> carregar();
   Future<void> salvar(SessaoSalva sessao);
   Future<void> limpar();
 }
 
-/// Guarda a sessão com shared_preferences (chave/valor no aparelho).
+/// Implementação com shared_preferences.
 class SessaoRepositoryPrefs implements SessaoRepository {
   static const _chaveToken = 'sessao.token';
   static const _chaveUsuario = 'sessao.usuario';
@@ -36,7 +36,7 @@ class SessaoRepositoryPrefs implements SessaoRepository {
         usuario: Usuario.fromJson(jsonDecode(usuario) as Map<String, dynamic>),
       );
     } on Object {
-      // Formato antigo ou corrompido: melhor pedir login de novo.
+      // Dados inválidos: apaga e pede login de novo.
       await limpar();
       return null;
     }

@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'aviso_de_mudancas.dart';
 
-/// Erro devolvido pela API. `codigo` vem de {"detail": {"codigo": ...}}.
+/// Erro da API. O app decide o que fazer pelo [codigo].
 class ApiException implements Exception {
   const ApiException(this.status, this.codigo, this.mensagem);
 
@@ -16,7 +16,7 @@ class ApiException implements Exception {
   String toString() => 'ApiException($status, $codigo): $mensagem';
 }
 
-/// Cliente HTTP da API: põe o token nas requisições e converte erros em [ApiException].
+/// Faz as requisições à API, com o token, e converte erros em [ApiException].
 class ApiClient {
   ApiClient({
     required this.baseUrl,
@@ -28,11 +28,11 @@ class ApiClient {
   final String baseUrl;
   final http.Client _http;
 
-  /// Recebe um aviso a cada alteração feita com sucesso (ver [_enviar]).
+  /// Disparado a cada alteração bem-sucedida.
   final AvisoDeMudancas avisos;
   String? token;
 
-  /// Chamado quando a API recusa o token (expirado ou inválido).
+  /// Chamado quando o token expira ou é recusado.
   void Function()? aoExpirarSessao;
 
   Map<String, String> get _cabecalhos => {
@@ -77,10 +77,10 @@ class ApiClient {
     altera: _alteraDados(caminho),
   );
 
-  /// POST, PATCH e DELETE mudam dados, menos login e recuperação de senha.
+  /// Rotas de /auth/ não alteram dados das telas.
   static bool _alteraDados(String caminho) => !caminho.startsWith('/auth/');
 
-  /// [altera]: se der certo, avisa as telas abertas ([avisos]).
+  /// Envia a requisição. Se [altera] e deu certo, avisa as telas.
   Future<dynamic> _enviar(
     Future<http.Response> Function() requisicao, {
     required bool altera,
@@ -115,7 +115,7 @@ class ApiClient {
       );
     }
     if (detalhe is List && detalhe.isNotEmpty) {
-      // Erro de validação do FastAPI: lista de campos com problema.
+      // Erro de validação do FastAPI: mostra o primeiro campo inválido.
       final primeiro = detalhe.first as Map;
       final campo = (primeiro['loc'] as List?)?.last;
       return ApiException(

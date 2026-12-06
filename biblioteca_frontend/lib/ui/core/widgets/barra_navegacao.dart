@@ -11,7 +11,7 @@ class ItemNavegacao {
   final String rotulo;
 }
 
-/// Barra inferior: linha fina no topo e um traço escuro sobre a aba ativa.
+/// Barra de abas inferior, com um traço sobre a aba ativa.
 class BarraNavegacao extends StatelessWidget {
   const BarraNavegacao({
     super.key,
@@ -26,10 +26,10 @@ class BarraNavegacao extends StatelessWidget {
   final int indice;
   final ValueChanged<int> aoSelecionar;
 
-  /// Distância do traço até as bordas da célula (9 no cliente, 3 no bibliotecário).
+  /// Recuo do traço nas laterais da aba.
   final double recuoIndicador;
 
-  /// Altura (a partir do topo da barra) onde fica o centro dos ícones.
+  /// Altura do centro dos ícones, a partir do topo.
   final double centroIcones;
 
   @override

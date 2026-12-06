@@ -5,13 +5,13 @@ from pydantic import BaseModel
 
 
 class StatusReserva(StrEnum):
-    ATIVA = "ativa"            # aguardando na fila
-    NOTIFICADA = "notificada"  # um exemplar voltou e o cliente foi avisado
-    ATENDIDA = "atendida"      # o cliente pegou o livro emprestado
-    CANCELADA = "cancelada"
+    ATIVA = "ativa"            # esperando na fila
+    NOTIFICADA = "notificada"  # exemplar separado, cliente avisado
+    ATENDIDA = "atendida"      # cliente pegou o livro
+    CANCELADA = "cancelada"    # cliente ou bibliotecário desistiu
 
 
-# Reservas que ainda ocupam lugar na fila
+# Status que ainda ocupam lugar na fila
 STATUS_RESERVA_EM_ABERTO = (StatusReserva.ATIVA, StatusReserva.NOTIFICADA)
 
 

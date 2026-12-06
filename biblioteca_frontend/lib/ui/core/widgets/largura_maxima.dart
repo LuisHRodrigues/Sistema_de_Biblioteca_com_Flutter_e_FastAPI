@@ -4,9 +4,7 @@ import '../theme/cores.dart';
 
 /// Limita a largura do app em telas grandes.
 ///
-/// O design é para celular (390 pt). Num tablet ou no navegador, sem limite,
-/// os campos e cards ficariam esticados de ponta a ponta. Acima de [maxima],
-/// o app fica numa coluna central, com o fundo em volta.
+/// O design é para celular; acima de [maxima], o app fica numa coluna central.
 class LarguraMaxima extends StatelessWidget {
   const LarguraMaxima({super.key, required this.child, this.maxima = 600});
 
@@ -27,7 +25,7 @@ class LarguraMaxima extends StatelessWidget {
               vertical: BorderSide(color: Cores.bordaCard),
             ),
           ),
-          // As telas leem o tamanho pelo MediaQuery: passa a largura da coluna.
+          // Faz as telas enxergarem a largura da coluna.
           child: MediaQuery(
             data: midia.copyWith(size: Size(maxima, midia.size.height)),
             child: ClipRect(child: child),

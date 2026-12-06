@@ -15,7 +15,7 @@ from services.consultas import livros_por_isbn, nomes_por_id
 
 
 async def saidas(emprestimos: list[Emprestimo]) -> list[EmprestimoSaida]:
-    """Empréstimos com dias de atraso, título/autor do livro e nome do cliente."""
+    """Empréstimos com atraso, título, autor e nome do cliente."""
     livros = await livros_por_isbn({e.isbn for e in emprestimos})
     nomes = await nomes_por_id({e.cliente_id for e in emprestimos})
     resultado = []
@@ -48,7 +48,7 @@ async def realizar(cliente_id: int, exemplar_codigo: str, bibliotecario_id: int)
     await cliente_service.buscar(cliente_id)
     db = get_db()
 
-    # «include» Verificar multa
+    # «include» Verificar multa: com multa pendente, não empresta.
     multas = await multa_service.pendentes(cliente_id)
     if multas:
         raise ErroNegocio(
@@ -56,14 +56,14 @@ async def realizar(cliente_id: int, exemplar_codigo: str, bibliotecario_id: int)
             multas=[m.model_dump(mode="json") for m in multas],
         )
 
-    # «include» Verificar disponibilidade
+    # «include» Verificar disponibilidade do exemplar.
     exemplar = await acervo_service.buscar_exemplar(exemplar_codigo)
     if not exemplar.estaDisponivel():
         raise ErroNegocio(
             409, "exemplar_indisponivel", "Exemplar indisponível: ofereça uma reserva ao cliente",
             isbn=exemplar.isbn,
         )
-    # Exemplares que voltaram ficam guardados para quem foi avisado na fila.
+    # Disponíveis podem estar separados para clientes já avisados da fila.
     disponiveis = await acervo_service.contar_disponiveis(exemplar.isbn)
     if disponiveis <= await reserva_service.notificadas_de_outros(exemplar.isbn, cliente_id):
         raise ErroNegocio(
@@ -71,8 +71,7 @@ async def realizar(cliente_id: int, exemplar_codigo: str, bibliotecario_id: int)
             isbn=exemplar.isbn,
         )
 
-    # Marca como emprestado só se ainda estiver disponível: evita dois
-    # empréstimos do mesmo exemplar ao mesmo tempo.
+    # Só marca se ainda estiver disponível: evita emprestar o mesmo exemplar duas vezes.
     marcado = await db.exemplares.find_one_and_update(
         {"_id": exemplar.codigo, "status": StatusExemplar.DISPONIVEL},
         {"$set": {"status": StatusExemplar.EMPRESTADO}},
@@ -94,6 +93,7 @@ async def realizar(cliente_id: int, exemplar_codigo: str, bibliotecario_id: int)
     try:
         await db.emprestimos.insert_one(para_doc(emprestimo))
     except Exception:
+        # Falhou ao gravar: libera o exemplar de novo.
         await db.exemplares.update_one(
             {"_id": exemplar.codigo}, {"$set": {"status": StatusExemplar.DISPONIVEL}}
         )
@@ -103,7 +103,7 @@ async def realizar(cliente_id: int, exemplar_codigo: str, bibliotecario_id: int)
 
 
 def _motivo_recusa_renovacao(emprestimo: Emprestimo, tem_reserva: bool) -> tuple[str, str] | None:
-    """«include» Validar renovação: devolve (codigo, mensagem) da primeira regra que falhar."""
+    """«include» Validar renovação: (codigo, mensagem) da primeira regra violada, ou None."""
     if not emprestimo.aberto:
         return "emprestimo_encerrado", "Este empréstimo já foi devolvido"
     if emprestimo.calcularAtraso(hoje()) > 0:
@@ -153,10 +153,10 @@ async def devolver(id: int) -> DevolucaoSaida:
     )
 
     multa = None
-    if atraso > 0:  # opt [Devolveu com atraso]
+    if atraso > 0:  # opt [Devolveu com atraso]: gera multa
         multa = await multa_service.criar(emprestimo.id, emprestimo.cliente_id, atraso * settings.multa_por_dia)
 
-    reserva = await reserva_service.notificar_proximo(emprestimo.isbn)  # opt [Há reserva para o livro]
+    reserva = await reserva_service.notificar_proximo(emprestimo.isbn)  # opt [Há reserva]: avisa o próximo da fila
     return DevolucaoSaida(
         emprestimo=await saida(emprestimo),
         multa=(await multa_service.saidas([multa]))[0] if multa else None,
@@ -165,7 +165,7 @@ async def devolver(id: int) -> DevolucaoSaida:
 
 
 async def devolver_por_exemplar(codigo: str) -> DevolucaoSaida:
-    """Atalho para o balcão: o bibliotecário lê o código do exemplar (diagrama 10)."""
+    """Devolução pelo código do exemplar, sem saber o id do empréstimo (diagrama 10)."""
     doc = await get_db().emprestimos.find_one({"exemplar_codigo": codigo, "data_devolucao": None})
     if doc is None:
         raise NaoEncontrado("emprestimo", "empréstimo")
@@ -183,7 +183,7 @@ async def listar(cliente_id: int | None = None, apenas_abertos: bool = False) ->
 
 
 async def painel() -> Painel:
-    """Números e devoluções do dia para a tela inicial do bibliotecário."""
+    """Contadores e devoluções do dia para a tela inicial do bibliotecário."""
     db = get_db()
     hoje_iso = hoje().isoformat()
     abertos = {"data_devolucao": None}

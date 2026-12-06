@@ -36,7 +36,7 @@ def criar_token_acesso(usuario: Cliente | Bibliotecario) -> str:
 async def usuario_atual(
     credenciais: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> Cliente | Bibliotecario:
-    # Import aqui para evitar import circular (o serviço usa este módulo).
+    # Import local: evita import circular com usuario_service.
     from services import usuario_service
 
     if credenciais is None:
@@ -64,6 +64,7 @@ async def bibliotecario_atual(
     return usuario
 
 
+# Use nas rotas para exigir login (e o tipo de usuário).
 UsuarioAtual = Annotated[Cliente | Bibliotecario, Depends(usuario_atual)]
 ClienteAtual = Annotated[Cliente, Depends(cliente_atual)]
 BibliotecarioAtual = Annotated[Bibliotecario, Depends(bibliotecario_atual)]

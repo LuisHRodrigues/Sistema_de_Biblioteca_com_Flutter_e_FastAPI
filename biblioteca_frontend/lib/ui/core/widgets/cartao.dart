@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/cores.dart';
 
-/// Card branco com borda clara.
+/// Card branco com borda. Clicável se tiver [onTap].
 class Cartao extends StatelessWidget {
   const Cartao({
     super.key,

@@ -8,7 +8,7 @@ import '../../../../domain/models/exemplar.dart';
 import '../../../../domain/models/livro.dart';
 import '../../../core/view_models/recarrega_com_mudancas.dart';
 
-/// Detalhe de um livro para o cliente: dados, exemplares e reserva.
+/// Detalhe do livro para o cliente, com opção de reservar.
 class LivroViewModel extends ChangeNotifier with RecarregaComMudancas {
   LivroViewModel({
     required this._acervo,
@@ -53,7 +53,7 @@ class LivroViewModel extends ChangeNotifier with RecarregaComMudancas {
     }
   }
 
-  /// Devolve a mensagem para mostrar ao cliente.
+  /// Devolve a mensagem a mostrar.
   Future<String> reservar() async {
     _reservando = true;
     notifyListeners();

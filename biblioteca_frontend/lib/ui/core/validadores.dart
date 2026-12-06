@@ -1,9 +1,8 @@
 import 'formatadores.dart';
 
-/// Validadores dos formulários (usados no `validator` dos campos do Form).
+/// Validadores dos formulários.
 ///
-/// Cada um devolve a mensagem de erro, ou null quando o valor está certo.
-/// As regras são as mesmas que a API confere.
+/// Devolvem a mensagem de erro, ou null se estiver certo. Mesmas regras da API.
 abstract final class Validar {
   static String? Function(String?) obrigatorio(String campo) =>
       (valor) => (valor ?? '').trim().isEmpty ? 'Informe $campo' : null;
@@ -17,11 +16,11 @@ abstract final class Validar {
     return null;
   }
 
-  /// Senha de login: só precisa estar preenchida.
+  /// Senha de login: só não pode estar vazia.
   static String? senhaLogin(String? valor) =>
       (valor ?? '').isEmpty ? 'Informe a senha' : null;
 
-  /// Senha nova: de 6 a 72 caracteres. Com [opcional], vazio é aceito.
+  /// Senha nova: 6 a 72 caracteres. Com [opcional], aceita vazio.
   static String? Function(String?) senhaNova({bool opcional = false}) =>
       (valor) {
         final texto = valor ?? '';

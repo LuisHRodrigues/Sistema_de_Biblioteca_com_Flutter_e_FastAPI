@@ -6,7 +6,7 @@ abstract interface class AuthRepository {
   Future<Usuario> entrar(String email, String senha);
   Future<void> recuperarSenha(String email);
 
-  /// Volta a sessão guardada no aparelho (null se ninguém estava logado).
+  /// Recupera o login salvo no aparelho, ou null.
   Future<Usuario?> restaurar();
   Future<void> sair();
 }

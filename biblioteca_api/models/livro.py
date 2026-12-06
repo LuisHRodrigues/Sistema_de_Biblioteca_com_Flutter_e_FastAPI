@@ -4,10 +4,9 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 def isbn_valido(isbn: str) -> str:
-    """Caso de uso "Validar ISBN": confere o dígito verificador do ISBN-13.
+    """Valida o dígito verificador do ISBN-13 e o devolve só com dígitos.
 
-    Devolve o ISBN só com dígitos, para que "978-85-..." e "97885..." sejam
-    o mesmo livro no banco.
+    Assim, com ou sem hífens, é o mesmo livro no banco.
     """
     digitos = isbn.replace("-", "")
     if len(digitos) != 13:
@@ -33,6 +32,7 @@ class Livro(BaseModel):
         default=None, description="ISBN como foi digitado (com hífens), só para exibição"
     )
 
+    # Guarda o ISBN como foi digitado, antes de validar_isbn tirar os hífens.
     @model_validator(mode="before")
     @classmethod
     def guardar_formato_do_isbn(cls, dados: Any) -> Any:

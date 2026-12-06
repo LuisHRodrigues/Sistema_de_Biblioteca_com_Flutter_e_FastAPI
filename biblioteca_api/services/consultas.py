@@ -1,6 +1,6 @@
-"""Buscas em lote usadas para montar as respostas (título do livro, nome do cliente...).
+"""Buscas em lote para completar as respostas (título do livro, nome do cliente).
 
-Cada função faz uma única consulta para a lista inteira, em vez de uma por item.
+Uma consulta para a lista inteira, não uma por item.
 """
 from core.database import de_doc, get_db
 from models.livro import Livro

@@ -19,6 +19,6 @@ class Emprestimo(BaseModel):
         return self.data_devolucao is None
 
     def calcularAtraso(self, referencia: date) -> int:
-        """Dias de atraso. Usa a data de devolução se já devolvido; senão, `referencia`."""
+        """Dias de atraso até a devolução ou, se ainda aberto, até `referencia`."""
         fim = self.data_devolucao or referencia
         return max(0, (fim - self.data_prevista).days)

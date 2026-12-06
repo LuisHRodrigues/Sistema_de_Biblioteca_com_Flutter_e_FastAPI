@@ -14,8 +14,8 @@ from models.usuario import Usuario
 
 log = logging.getLogger(__name__)
 
-# Hash qualquer, usado quando o email não existe: assim o login demora o mesmo
-# tempo nos dois casos e não revela quais emails estão cadastrados.
+# Conferido quando o email não existe, para o login levar o mesmo tempo
+# e não revelar quais emails estão cadastrados.
 _HASH_FALSO = Usuario.gerar_hash("senha-que-nao-existe")
 
 
@@ -48,15 +48,14 @@ async def autenticar(email: str, senha: str) -> Cliente | Bibliotecario:
 
 
 def _impressao_da_senha(usuario: Usuario) -> str:
-    """Resumo do hash atual: quando a senha muda, tokens de redefinição antigos deixam de valer."""
+    """Marca da senha atual. Ao trocar a senha, links de redefinição antigos param de valer."""
     return hashlib.sha256(usuario.senha_hash.encode()).hexdigest()[:16]
 
 
 async def solicitar_recuperacao(email: str) -> None:
     """Caso de uso "Recuperar senha".
 
-    Ainda não há envio de email: o link/token é registrado no log da API.
-    A resposta é sempre a mesma, exista o email ou não.
+    Sem envio de email ainda: o token vai para o log da API.
     """
     usuario = await buscar_por_email(email)
     if usuario is None:
@@ -79,7 +78,7 @@ async def redefinir_senha(token: str, nova_senha: str) -> None:
 
 
 async def criar_admin_inicial() -> None:
-    """Cria o primeiro bibliotecário a partir das variáveis ADMIN_*, se ainda não houver nenhum."""
+    """Cria o primeiro bibliotecário (variáveis ADMIN_*), se ainda não houver nenhum."""
     if not (settings.admin_email and settings.admin_senha):
         return
     db = get_db()
@@ -96,8 +95,7 @@ async def criar_admin_inicial() -> None:
     log.warning("Bibliotecário inicial criado: %s", admin.email)
 
 
-# Contas de demonstração para login rápido de quem for testar o projeto.
-# São criadas na inicialização se CONTAS_DEMO=true (padrão).
+# Contas para testar o app sem cadastro. Criadas se CONTAS_DEMO=true.
 CONTAS_DEMO: list[tuple[type[Cliente | Bibliotecario], str, dict[str, Any]]] = [
     (Bibliotecario, "biblio123", {
         "nome": "Bibliotecário Demo",

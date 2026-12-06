@@ -22,10 +22,10 @@ class ReservasViewModel extends ChangeNotifier with RecarregaComMudancas {
   String? get erro => _erro;
   bool cancelando(int id) => _cancelando.contains(id);
 
-  /// Ativas e notificadas, na ordem em que foram feitas.
+  /// Em aberto, da mais antiga para a mais nova.
   List<Reserva> get emAberto => _todas.where((r) => r.status.emAberto).toList();
 
-  /// Atendidas e canceladas.
+  /// Encerradas: atendidas e canceladas.
   List<Reserva> get anteriores =>
       _todas.where((r) => !r.status.emAberto).toList();
 
@@ -35,7 +35,7 @@ class ReservasViewModel extends ChangeNotifier with RecarregaComMudancas {
     notifyListeners();
     try {
       final lista = await _reservas.minhasReservas();
-      // A API devolve as mais novas primeiro; a tela mostra na ordem em que foram feitas.
+      // A API manda as mais novas primeiro; ordena da mais antiga.
       _todas = [...lista]..sort((a, b) => a.id.compareTo(b.id));
     } on ApiException catch (e) {
       _erro = e.mensagem;

@@ -1,4 +1,4 @@
-/// Datas da API vêm como "AAAA-MM-DD".
+/// Lê as datas da API ("AAAA-MM-DD").
 DateTime lerData(String valor) => DateTime.parse(valor);
 
 DateTime? lerDataOpcional(Object? valor) =>

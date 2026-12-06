@@ -10,7 +10,7 @@ router = APIRouter(prefix="/me", tags=["Minha conta (cliente)"])
 
 @router.get("/emprestimos", response_model=list[EmprestimoSaida])
 async def historico(cliente: ClienteAtual, abertos: bool = False):
-    """Caso de uso "Consultar histórico"."""
+    """Caso de uso "Consultar histórico" do cliente logado."""
     return await emprestimo_service.saidas(await emprestimo_service.listar(cliente.id, abertos))
 
 
@@ -21,5 +21,5 @@ async def minhas_reservas(cliente: ClienteAtual):
 
 @router.get("/multas", response_model=list[MultaSaida])
 async def minhas_multas(cliente: ClienteAtual, pendentes: bool = False):
-    """Caso de uso "Consultar multas"."""
+    """Caso de uso "Consultar multas" do cliente logado."""
     return await multa_service.saidas(await multa_service.listar(cliente.id, apenas_pendentes=pendentes))

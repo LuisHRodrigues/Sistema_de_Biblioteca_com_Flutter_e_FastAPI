@@ -11,7 +11,7 @@ import '../../../../domain/models/exemplar.dart';
 import '../../../../domain/models/regras.dart';
 import '../../../core/view_models/recarrega_com_mudancas.dart';
 
-/// Realizar empréstimo: escolher cliente, ler o código do exemplar e confirmar.
+/// Empréstimo: escolhe o cliente, informa o exemplar e confirma.
 class EmprestarViewModel extends ChangeNotifier with RecarregaComMudancas {
   EmprestarViewModel({
     required this._acervo,
@@ -19,7 +19,7 @@ class EmprestarViewModel extends ChangeNotifier with RecarregaComMudancas {
     DateTime Function()? hoje,
     AvisoDeMudancas? avisos,
   }) : _hoje = hoje ?? DateTime.now {
-    // Se um exemplar já está na tela, confere de novo se ainda está disponível.
+    // Reconsulta o exemplar mostrado, que pode ter mudado.
     recarregarQuandoMudar(avisos, () async {
       if (_exemplar != null) await buscarExemplar();
     });
@@ -61,7 +61,7 @@ class EmprestarViewModel extends ChangeNotifier with RecarregaComMudancas {
       _regras = await _emprestimos.regras();
       notifyListeners();
     } on ApiException {
-      // Sem /config, a tela usa o prazo padrão (14 dias).
+      // Sem resposta da API, usa o prazo padrão.
     }
   }
 
@@ -97,7 +97,7 @@ class EmprestarViewModel extends ChangeNotifier with RecarregaComMudancas {
     }
   }
 
-  /// Devolve a mensagem para o bibliotecário. Em caso de sucesso, limpa a tela.
+  /// Devolve a mensagem a mostrar. Se deu certo, limpa a tela.
   Future<String> confirmar() async {
     _confirmando = true;
     notifyListeners();

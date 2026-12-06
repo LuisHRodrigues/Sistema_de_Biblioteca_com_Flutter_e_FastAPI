@@ -3,15 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../transicoes.dart';
 import 'barra_navegacao.dart';
 
-/// Scaffold com abas na parte de baixo (DefaultTabController + TabBarView).
+/// Tela com abas na parte de baixo.
 ///
-/// Cada aba tem sua própria pilha de navegação, assim a barra continua
-/// visível ao abrir um detalhe (ex.: livro dentro do Acervo). As abas não
-/// deslizam com o dedo: a troca é só pela barra, como no design. Ao trocar,
-/// a tela desliza para a esquerda ou para a direita, conforme a posição da aba.
+/// Cada aba tem sua própria navegação, então a barra continua visível ao
+/// abrir um detalhe. A troca de aba é só pela barra, não pelo gesto.
 ///
-/// Qualquer tela dentro do shell pode trocar de aba com
-/// `DefaultTabController.of(context).animateTo(i)`.
+/// Para trocar de aba: `DefaultTabController.of(context).animateTo(i)`.
 class ShellComAbas extends StatelessWidget {
   const ShellComAbas({
     super.key,
@@ -33,7 +30,7 @@ class ShellComAbas extends StatelessWidget {
     return DefaultTabController(
       length: abas.length,
       initialIndex: abaInicial,
-      // Ao trocar de aba, desliza para o lado da aba escolhida.
+      // Desliza para o lado da aba escolhida.
       animationDuration: const Duration(milliseconds: 280),
       child: _Abas(
         itens: itens,
@@ -117,7 +114,7 @@ class _AbasState extends State<_Abas> {
   }
 }
 
-/// Mantém o estado da aba (lista carregada, rolagem, pilha) ao trocar de aba.
+/// Mantém o estado da aba ao trocar de aba.
 class _ManterViva extends StatefulWidget {
   const _ManterViva({required this.child});
 

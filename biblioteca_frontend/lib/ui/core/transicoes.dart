@@ -1,14 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Transições entre telas. Cada tipo de tela usa uma animação:
+/// Transições entre telas:
 ///
-/// - [RotaDetalhe]: abrir um item (livro, exemplares, cliente). A tela entra
-///   pela direita e a de baixo recua um pouco, como quem "entra" no item.
-/// - [RotaEscolha]: telas de escolher ou criar algo (escolher cliente, novo
-///   cliente, recuperar senha). Sobem de baixo com fade, como uma folha.
-/// - Trocar de aba: o `TabBarView` desliza para a esquerda ou para a direita,
-///   conforme a aba escolhida fica antes ou depois da atual (ver ShellComAbas).
-/// - Entrar e sair da conta: fade com um leve zoom (ver app.dart).
+/// - [RotaDetalhe]: abrir um item. Entra pela direita.
+/// - [RotaEscolha]: escolher ou criar algo. Sobe de baixo com fade.
+/// - Trocar de aba: desliza para o lado da aba (ver ShellComAbas).
+/// - Entrar e sair da conta: fade com zoom (ver app.dart).
 class RotaDetalhe<T> extends PageRouteBuilder<T> {
   RotaDetalhe({required WidgetBuilder builder})
     : super(
@@ -26,7 +23,7 @@ class RotaDetalhe<T> extends PageRouteBuilder<T> {
             curve: Curves.easeOutCubic,
           );
           return SlideTransition(
-            // A tela de baixo recua 25% enquanto a nova entra.
+            // A tela de baixo recua um pouco.
             position: Tween(
               begin: Offset.zero,
               end: const Offset(-0.25, 0),
@@ -42,7 +39,7 @@ class RotaDetalhe<T> extends PageRouteBuilder<T> {
         },
       );
 
-  /// Só recua quando a próxima tela também é um detalhe (não sob uma folha).
+  /// Só recua se a próxima tela também for um detalhe.
   @override
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
       nextRoute is RotaDetalhe;
@@ -74,7 +71,7 @@ class RotaEscolha<T> extends PageRouteBuilder<T> {
       );
 }
 
-/// Login <-> área logada: a tela nova aparece com fade e um zoom de 96% a 100%.
+/// Entrar ou sair da conta: fade com leve zoom.
 Widget transicaoDeSessao(Widget child, Animation<double> animacao) {
   final curva = CurvedAnimation(parent: animacao, curve: Curves.easeOutCubic);
   return FadeTransition(

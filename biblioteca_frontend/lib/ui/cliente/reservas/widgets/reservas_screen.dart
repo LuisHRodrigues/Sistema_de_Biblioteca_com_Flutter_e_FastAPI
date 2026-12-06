@@ -44,7 +44,7 @@ class _ReservasScreenState extends State<ReservasScreen> {
     return erro == null;
   }
 
-  /// Arrastar o card para a esquerda também cancela, depois de confirmar.
+  /// Arrastar para a esquerda também cancela (com confirmação).
   Future<bool> _confirmarCancelamento(Reserva r) async {
     final confirmar = await showDialog<bool>(
       context: context,
@@ -147,7 +147,7 @@ class _ReservasScreenState extends State<ReservasScreen> {
   }
 }
 
-/// Fundo vermelho que aparece ao arrastar o card de uma reserva.
+/// Fundo vermelho ao arrastar o card.
 class _FundoCancelar extends StatelessWidget {
   const _FundoCancelar();
 

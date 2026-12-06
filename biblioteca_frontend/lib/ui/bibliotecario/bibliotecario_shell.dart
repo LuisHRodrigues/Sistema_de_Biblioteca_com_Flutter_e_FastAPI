@@ -36,7 +36,7 @@ export 'bibliotecario_itens.dart';
 class BibliotecarioShell extends StatelessWidget {
   const BibliotecarioShell({super.key});
 
-  /// Abre a lista de clientes para escolher um; devolve o escolhido com pop.
+  /// Abre a lista de clientes e devolve o escolhido.
   static Future<ClienteResumo?> _escolherCliente(BuildContext context) =>
       Navigator.of(context).push<ClienteResumo>(
         RotaEscolha(
@@ -65,7 +65,7 @@ class BibliotecarioShell extends StatelessWidget {
       ),
       child: const ClienteFormScreen(),
     );
-    // Novo cliente sobe como uma folha; editar entra como detalhe.
+    // Novo cliente sobe de baixo; editar entra pela direita.
     final mudou = await Navigator.of(context).push<bool>(
       cliente == null ? RotaEscolha(builder: tela) : RotaDetalhe(builder: tela),
     );

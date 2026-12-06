@@ -23,14 +23,14 @@ String moeda(double valor) {
 String plural(int n, String singular, String pluralForma) =>
     '$n ${n == 1 ? singular : pluralForma}';
 
-/// Saudação pela hora do dia.
+/// "Bom dia", "Boa tarde" ou "Boa noite".
 String saudacao(DateTime agora) {
   if (agora.hour < 12) return 'Bom dia';
   if (agora.hour < 18) return 'Boa tarde';
   return 'Boa noite';
 }
 
-/// Mesmo cálculo do dígito verificador que a API faz (ISBN-13).
+/// Valida o ISBN-13 com o mesmo cálculo da API.
 bool validarIsbn(String isbn) {
   final digitos = isbn.replaceAll('-', '');
   if (!RegExp(r'^97[89]\d{10}$').hasMatch(digitos)) return false;

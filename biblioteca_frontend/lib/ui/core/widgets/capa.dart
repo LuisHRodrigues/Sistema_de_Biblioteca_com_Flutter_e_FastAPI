@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/cores.dart';
 
-/// Retângulo no lugar da capa do livro.
+/// Retângulo colorido no lugar da capa.
 class CapaLivro extends StatelessWidget {
   const CapaLivro({
     super.key,

@@ -112,14 +112,14 @@ async def adicionar_exemplar(isbn: str, codigo: str | None, localizacao: str | N
         await get_db().exemplares.insert_one(para_doc(exemplar, "codigo"))
     except DuplicateKeyError:
         raise ErroNegocio(409, "exemplar_duplicado", "Já existe um exemplar com este código")
-    # Um exemplar novo pode atender quem está na fila de reservas.
+    # Exemplar novo pode atender o primeiro da fila.
     from services import reserva_service
     await reserva_service.notificar_proximo(livro.isbn)
     return exemplar
 
 
 async def listar_exemplares(isbn: str, incluir_emprestimo: bool = False) -> list[ExemplarDetalhe]:
-    """Exemplares do livro. Com `incluir_emprestimo`, diz quem está com cada um (só bibliotecário)."""
+    """Exemplares do livro. Com `incluir_emprestimo`, mostra quem está com cada um."""
     livro = await buscar_livro(isbn)
     db = get_db()
     docs = await db.exemplares.find({"isbn": livro.isbn}).sort("_id").to_list()
@@ -149,7 +149,7 @@ async def buscar_exemplar(codigo: str) -> Exemplar:
 
 
 async def consultar_exemplar(codigo: str) -> ExemplarComLivro:
-    """Exemplar com título e autor, para a tela de empréstimo."""
+    """Exemplar com título e autor do livro."""
     exemplar = await buscar_exemplar(codigo)
     livro = await buscar_livro(exemplar.isbn)
     return ExemplarComLivro(**exemplar.model_dump(), titulo=livro.titulo, autor=livro.autor)
@@ -166,7 +166,10 @@ async def atualizar_exemplar(codigo: str, dados: ExemplarAtualizacao) -> Exempla
 
 
 async def alterar_status_exemplar(codigo: str, status: StatusExemplar) -> Exemplar:
-    """Troca entre disponível e indisponível. "Emprestado" só muda por empréstimo/devolução."""
+    """Troca entre disponível e indisponível.
+
+    "Emprestado" só muda via empréstimo ou devolução.
+    """
     exemplar = await buscar_exemplar(codigo)
     if StatusExemplar.EMPRESTADO in (status, exemplar.status):
         raise ErroNegocio(
@@ -190,7 +193,7 @@ async def remover_exemplar(codigo: str) -> None:
 
 # ---- Acervo de demonstração ---------------------------------------------------
 
-# (isbn, título, autor, editora, ano, [localização de cada exemplar])
+# (isbn, título, autor, editora, ano, [local de cada exemplar])
 ACERVO_DEMO = [
     ("978-85-359-0277-8", "Dom Casmurro", "Machado de Assis", "Companhia das Letras", 1899,
      ["Estante B3", "Estante B3", "Estante B3"]),
@@ -210,7 +213,7 @@ ACERVO_DEMO = [
 
 
 async def criar_acervo_demo() -> None:
-    """Cadastra 10 livros com exemplares, só se ACERVO_DEMO=true e o acervo estiver vazio."""
+    """Cadastra o ACERVO_DEMO se estiver ligado e o acervo vazio."""
     from core.config import settings
 
     db = get_db()
@@ -220,7 +223,7 @@ async def criar_acervo_demo() -> None:
         livro = await cadastrar_livro(Livro(isbn=isbn, titulo=titulo, autor=autor, editora=editora, ano=ano))
         for local in locais:
             await adicionar_exemplar(livro.isbn, None, local)
-    # Um exemplar fora de circulação, para a tela de exemplares mostrar os três status.
+    # Deixa um exemplar indisponível, para a demo mostrar esse status.
     await db.exemplares.update_one(
         {"isbn": "9788535902778", "status": StatusExemplar.DISPONIVEL},
         {"$set": {"status": StatusExemplar.INDISPONIVEL, "localizacao": None}},

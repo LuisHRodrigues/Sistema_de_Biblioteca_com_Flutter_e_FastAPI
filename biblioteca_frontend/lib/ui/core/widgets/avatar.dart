@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/cores.dart';
 import '../theme/tipografia.dart';
 
-/// Quadrado com as iniciais do nome ("LH").
+/// Quadrado com as iniciais do nome.
 class Avatar extends StatelessWidget {
   const Avatar(
     this.iniciais, {

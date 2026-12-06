@@ -19,6 +19,6 @@ async def reservar(dados: ReservaEntrada, cliente: ClienteAtual):
 
 @router.patch("/{id}/cancelar", response_model=Reserva)
 async def cancelar(id: int, usuario: UsuarioAtual):
-    """O cliente cancela as próprias reservas; o bibliotecário pode cancelar qualquer uma."""
+    """Cliente cancela as próprias reservas; bibliotecário, qualquer uma."""
     dono = None if isinstance(usuario, Bibliotecario) else usuario.id
     return await reserva_service.cancelar(id, dono)

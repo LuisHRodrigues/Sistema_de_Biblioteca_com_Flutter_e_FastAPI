@@ -7,7 +7,7 @@ import '../../../core/theme/tipografia.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/badge.dart';
 
-/// Situação do cliente em uma linha ("1 empréstimo ativo", "R$ 6,00 pendente"...).
+/// Resumo da situação do cliente em uma linha.
 String resumoCliente(ClienteResumo c) {
   if (c.emprestimosAtrasados > 0) {
     return '${plural(c.emprestimosAtivos, 'empréstimo', 'empréstimos')}, '
@@ -45,7 +45,7 @@ class ClienteCard extends StatelessWidget {
   final ClienteResumo resumo;
   final VoidCallback? onTap;
 
-  /// Troca a etiqueta padrão (ex.: "Sem multas" na tela de empréstimo).
+  /// Substitui a etiqueta padrão.
   final Widget? etiqueta;
   final double alturaMinima;
 

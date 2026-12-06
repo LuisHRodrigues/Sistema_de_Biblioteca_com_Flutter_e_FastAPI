@@ -1,10 +1,9 @@
 import 'dart:async';
 
-/// Avisa o app de que algum dado mudou no servidor.
+/// Avisa que algum dado mudou no servidor.
 ///
-/// O [ApiClient] chama [avisar] depois de cada POST, PATCH ou DELETE que deu
-/// certo (empréstimo, devolução, reserva, cadastro...). As telas abertas
-/// ouvem o [stream] e recarregam, sem o usuário precisar atualizar a página.
+/// O [ApiClient] chama [avisar] após cada alteração; as telas abertas
+/// escutam o [stream] e recarregam.
 class AvisoDeMudancas {
   final _controle = StreamController<void>.broadcast();
 

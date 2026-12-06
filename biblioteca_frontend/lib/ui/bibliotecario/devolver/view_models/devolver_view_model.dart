@@ -7,7 +7,7 @@ import '../../../../domain/models/devolucao.dart';
 import '../../../../domain/models/emprestimo.dart';
 import '../../../core/view_models/recarrega_com_mudancas.dart';
 
-/// Registrar devolução: pelo código digitado ou escolhendo um empréstimo ativo.
+/// Devolução pelo código digitado ou pela lista de empréstimos.
 class DevolverViewModel extends ChangeNotifier with RecarregaComMudancas {
   DevolverViewModel({required this._emprestimos, AvisoDeMudancas? avisos}) {
     recarregarQuandoMudar(avisos, carregar);
@@ -16,7 +16,7 @@ class DevolverViewModel extends ChangeNotifier with RecarregaComMudancas {
   final EmprestimoRepository _emprestimos;
   final codigo = TextEditingController();
 
-  /// Chave do Form da tela: `validate()` roda os validadores de cada campo.
+  /// Chave do formulário, usada para validar os campos.
   final formKey = GlobalKey<FormState>();
 
   Devolucao? _resultado;
@@ -31,7 +31,7 @@ class DevolverViewModel extends ChangeNotifier with RecarregaComMudancas {
   bool get registrando => _registrando;
   String? get erro => _erro;
 
-  /// Empréstimos ativos: atrasados primeiro, depois pela data de devolução.
+  /// Empréstimos abertos: atrasados primeiro, depois por data.
   List<Emprestimo> get ativos => _ativos;
   bool get carregando => _carregando;
   String? get erroLista => _erroLista;
@@ -55,7 +55,7 @@ class DevolverViewModel extends ChangeNotifier with RecarregaComMudancas {
     }
   }
 
-  /// Botão "Confirmar devolução": usa o código digitado.
+  /// Devolve pelo código digitado.
   Future<void> registrar() async {
     if (formKey.currentState?.validate() == false) return;
     final texto = codigo.text.trim().toUpperCase();
@@ -63,7 +63,7 @@ class DevolverViewModel extends ChangeNotifier with RecarregaComMudancas {
     if (await _devolver(texto)) codigo.clear();
   }
 
-  /// Card da lista, depois de confirmar no pop-up.
+  /// Devolve o empréstimo escolhido na lista.
   Future<void> devolverEmprestimo(Emprestimo emprestimo) =>
       _devolver(emprestimo.exemplarCodigo);
 

@@ -7,7 +7,7 @@ import '../../../../domain/models/exemplar.dart';
 import '../../../../domain/models/livro.dart';
 import '../../../core/view_models/recarrega_com_mudancas.dart';
 
-/// Gerenciar os exemplares de um livro.
+/// Gerencia os exemplares de um livro.
 class ExemplaresViewModel extends ChangeNotifier with RecarregaComMudancas {
   ExemplaresViewModel({
     required this._acervo,
@@ -67,7 +67,7 @@ class ExemplaresViewModel extends ChangeNotifier with RecarregaComMudancas {
   Future<String?> remover(Exemplar e) =>
       _acao(() => _acervo.removerExemplar(e.codigo));
 
-  /// Executa a ação e recarrega. Devolve a mensagem de erro, ou null se deu certo.
+  /// Executa e recarrega. Devolve o erro, ou null.
   Future<String?> _acao(Future<void> Function() acao) async {
     try {
       await acao();

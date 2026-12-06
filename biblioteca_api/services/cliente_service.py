@@ -80,7 +80,10 @@ async def remover(id: int) -> None:
 
 
 async def resumos(clientes: list[Cliente]) -> list[ClienteResumo]:
-    """Situação de cada cliente (empréstimos, atrasos, reservas e multas) em poucas consultas."""
+    """Empréstimos, atrasos, reservas e multas de cada cliente.
+
+    Busca tudo em lote, não cliente a cliente.
+    """
     db = get_db()
     ids = [c.id for c in clientes]
     hoje_iso = hoje().isoformat()

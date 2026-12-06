@@ -9,13 +9,12 @@ class Usuario(ABC, BaseModel):
     id: int
     nome: str = Field(min_length=1)
     email: EmailStr
-    # Guarda só o hash
-    # exclude=True impede que o hash apareça ao serializar (ex.: respostas da API).
+    # Só o hash da senha. exclude=True o esconde das respostas da API.
     senha_hash: str = Field(exclude=True)
 
     @staticmethod
     def gerar_hash(senha: str) -> str:
-        """Gera o hash bcrypt (com salt aleatório) de uma senha em texto puro."""
+        """Hash bcrypt da senha, com salt aleatório."""
         return bcrypt.hashpw(senha.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
     @property
@@ -26,15 +25,11 @@ class Usuario(ABC, BaseModel):
 
     @classmethod
     def criar(cls, senha: str, **dados: Any) -> Self:
-        """Cria o usuário a partir da senha em texto puro, já guardando o hash.
-
-        `dados` recebe os demais campos, inclusive os das subclasses
-        (ex.: cpf e telefone do Cliente).
-        """
+        """Cria o usuário a partir da senha em texto puro, guardando só o hash."""
         return cls(senha_hash=cls.gerar_hash(senha), **dados)
 
     def para_doc(self) -> dict[str, Any]:
-        """Documento para o Mongo. Inclui o hash, que fica fora do model_dump."""
+        """Documento para o Mongo, com o hash (que o model_dump omite)."""
         doc = self.model_dump(mode="json")
         doc["_id"] = doc.pop("id")
         doc["senha_hash"] = self.senha_hash
@@ -46,5 +41,5 @@ class Usuario(ABC, BaseModel):
         try:
             return bcrypt.checkpw(senha.encode("utf-8"), self.senha_hash.encode("utf-8"))
         except ValueError:
-            # bcrypt rejeita senhas com mais de 72 bytes ou hash inválido
+            # Senha acima de 72 bytes ou hash inválido: login falha.
             return False

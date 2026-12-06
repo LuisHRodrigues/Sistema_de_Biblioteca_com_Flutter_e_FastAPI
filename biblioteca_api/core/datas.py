@@ -5,5 +5,5 @@ from core.config import settings
 
 
 def hoje() -> date:
-    """Data de hoje no fuso da biblioteca (os testes substituem esta função)."""
+    """Data de hoje no fuso da biblioteca. Os testes trocam esta função."""
     return datetime.now(ZoneInfo(settings.fuso_horario)).date()

@@ -21,7 +21,7 @@ class Usuario {
 
   String get primeiroNome => nome.trim().split(RegExp(r'\s+')).first;
 
-  /// "Luis Henrique" -> "LH"
+  /// Iniciais do primeiro e último nome: "Luis Henrique" -> "LH".
   String get iniciais {
     final partes = nome
         .trim()

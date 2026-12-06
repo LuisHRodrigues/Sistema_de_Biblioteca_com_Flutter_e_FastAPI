@@ -119,7 +119,7 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-/// Olho no fim do campo de senha: mostra ou esconde o que foi digitado.
+/// Botão de olho que mostra ou esconde a senha.
 class _BotaoVerSenha extends StatelessWidget {
   const _BotaoVerSenha({required this.visivel, required this.onPressed});
 

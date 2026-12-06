@@ -11,7 +11,7 @@ import '../../../core/mascaras.dart';
 import '../../../core/validadores.dart';
 import '../view_models/cliente_form_view_model.dart';
 
-/// Cadastro e edição de cliente (não há tela no design: segue o mesmo estilo).
+/// Cadastro e edição de cliente.
 class ClienteFormScreen extends StatelessWidget {
   const ClienteFormScreen({super.key});
 
