@@ -1,0 +1,75 @@
+name: Release Android
+
+# Roda ao enviar uma tag de versão (ex.: git tag v1.0.0 && git push origin v1.0.0)
+# ou manualmente pela aba Actions, informando a tag.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release (ex.: v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-e-release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: biblioteca_frontend
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Gerar APK e AAB
+        # Endereço da API vem da variável do repositório API_URL
+        # (Settings > Secrets and variables > Actions > Variables).
+        # Sem ela, o app usa o padrão de api_config.dart.
+        run: |
+          VERSAO="${TAG#v}"
+          DEFINE=""
+          if [ -n "${{ vars.API_URL }}" ]; then
+            DEFINE="--dart-define=API_URL=${{ vars.API_URL }}"
+          fi
+          flutter build apk --release --build-name="$VERSAO" --build-number="${{ github.run_number }}" $DEFINE
+          flutter build appbundle --release --build-name="$VERSAO" --build-number="${{ github.run_number }}" $DEFINE
+
+      - name: Renomear artefatos
+        run: |
+          mkdir -p ../dist
+          cp build/app/outputs/flutter-apk/app-release.apk "../dist/biblioteca-${TAG}.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "../dist/biblioteca-${TAG}.aab"
+
+      - name: Publicar na release do GitHub
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "Biblioteca ${TAG}" \
+              --generate-notes \
+              --target "${{ github.sha }}"
+          fi
