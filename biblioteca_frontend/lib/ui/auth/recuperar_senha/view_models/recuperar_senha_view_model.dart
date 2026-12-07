@@ -9,7 +9,7 @@ class RecuperarSenhaViewModel extends ChangeNotifier {
   final AuthRepository _auth;
   final email = TextEditingController();
 
-  /// Chave do Form da tela: `validate()` roda os validadores de cada campo.
+  /// Chave do formulário, usada para validar os campos.
   final formKey = GlobalKey<FormState>();
 
   bool _carregando = false;

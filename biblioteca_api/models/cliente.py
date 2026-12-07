@@ -4,7 +4,7 @@ from models.usuario import Usuario
 
 
 def cpf_valido(cpf: str) -> str:
-    """Confere os dois dígitos verificadores e devolve o CPF só com números."""
+    """Valida o CPF pelos dígitos verificadores e o devolve só com números."""
     digitos = "".join(c for c in cpf if c.isdigit())
     if len(digitos) != 11 or digitos == digitos[0] * 11:
         raise ValueError("CPF inválido")

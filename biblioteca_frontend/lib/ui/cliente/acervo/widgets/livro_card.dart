@@ -7,7 +7,7 @@ import '../../../core/theme/tipografia.dart';
 import '../../../core/widgets/badge.dart';
 import '../../../core/widgets/capa.dart';
 
-/// Etiqueta de disponibilidade do livro ("2 disponíveis" / "Indisponível").
+/// Etiqueta de disponibilidade do livro.
 Etiqueta etiquetaDisponibilidade(Livro livro) => livro.disponivel
     ? Etiqueta(
         plural(livro.exemplaresDisponiveis, 'disponível', 'disponíveis'),

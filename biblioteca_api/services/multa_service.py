@@ -8,7 +8,7 @@ from services.consultas import livros_por_isbn
 
 
 async def saidas(multas: list[Multa]) -> list[MultaSaida]:
-    """Multas com o título do livro e os dias de atraso que as geraram."""
+    """Multas com o título do livro e os dias de atraso."""
     docs = await get_db().emprestimos.find({"_id": {"$in": [m.emprestimo_id for m in multas]}}).to_list()
     emprestimos = {d["_id"]: Emprestimo.model_validate(de_doc(d)) for d in docs}
     livros = await livros_por_isbn({e.isbn for e in emprestimos.values()})
@@ -25,7 +25,7 @@ async def saidas(multas: list[Multa]) -> list[MultaSaida]:
 
 
 async def pendentes(cliente_id: int) -> list[Multa]:
-    """«include» Verificar multa."""
+    """«include» Verificar multa: multas ainda não pagas."""
     return await listar(cliente_id, apenas_pendentes=True)
 
 
@@ -38,7 +38,7 @@ async def listar(cliente_id: int, apenas_pendentes: bool = False) -> list[Multa]
 
 
 async def criar(emprestimo_id: int, cliente_id: int, valor: float) -> Multa:
-    """«extend» Aplicar multa."""
+    """«extend» Aplicar multa por devolução atrasada."""
     multa = Multa(
         id=await proximo_id("multas"),
         emprestimo_id=emprestimo_id,
@@ -50,7 +50,7 @@ async def criar(emprestimo_id: int, cliente_id: int, valor: float) -> Multa:
 
 
 async def regularizar(id: int) -> Multa:
-    """Caso de uso "Regularizar multa" (feito pelo bibliotecário no balcão)."""
+    """Caso de uso "Regularizar multa": registra o pagamento no balcão."""
     doc = await get_db().multas.find_one({"_id": id})
     if doc is None:
         raise NaoEncontrado("multa")

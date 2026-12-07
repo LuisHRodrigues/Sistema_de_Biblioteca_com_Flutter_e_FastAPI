@@ -5,7 +5,7 @@ import '../../../../data/services/api_client.dart';
 import '../../../../domain/models/usuario.dart';
 import '../../../core/mascaras.dart';
 
-/// Cadastro (sem [cliente]) ou edição (com [cliente]) de um cliente.
+/// Cadastro de cliente, ou edição se [cliente] for informado.
 class ClienteFormViewModel extends ChangeNotifier {
   ClienteFormViewModel({required this._clientes, this.cliente}) {
     nome.text = cliente?.nome ?? '';
@@ -23,7 +23,7 @@ class ClienteFormViewModel extends ChangeNotifier {
   final telefone = TextEditingController();
   final senha = TextEditingController();
 
-  /// Chave do Form da tela: `validate()` roda os validadores de cada campo.
+  /// Chave do formulário, usada para validar os campos.
   final formKey = GlobalKey<FormState>();
 
   bool _salvando = false;

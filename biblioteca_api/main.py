@@ -12,6 +12,7 @@ from services import acervo_service, usuario_service
 logging.basicConfig(level=logging.INFO)
 
 
+# Na subida: conecta ao banco e cria admin e dados de demonstração.
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await database.conectar()
@@ -24,10 +25,11 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="API da Biblioteca", version="1.0.0", lifespan=lifespan)
 
-# O app Flutter (principalmente na versão web) roda em outra origem.
+# Libera o CORS: o app web roda em outro endereço que a API.
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
 )
+# Converte ErroNegocio em resposta JSON.
 app.add_exception_handler(ErroNegocio, tratar_erro_negocio)
 
 for modulo in (auth, livros, exemplares, clientes, me, emprestimos, reservas, multas, painel):

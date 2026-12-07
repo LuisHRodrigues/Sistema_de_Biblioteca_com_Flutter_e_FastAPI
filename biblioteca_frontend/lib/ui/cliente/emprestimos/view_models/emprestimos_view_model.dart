@@ -7,7 +7,7 @@ import '../../../../domain/models/emprestimo.dart';
 import '../../../../domain/models/regras.dart';
 import '../../../core/view_models/recarrega_com_mudancas.dart';
 
-/// "Meus empréstimos": livros que estão com o cliente agora.
+/// Livros que estão com o cliente agora.
 class EmprestimosViewModel extends ChangeNotifier with RecarregaComMudancas {
   EmprestimosViewModel({required this._emprestimos, AvisoDeMudancas? avisos}) {
     recarregarQuandoMudar(avisos, carregar);
@@ -47,7 +47,7 @@ class EmprestimosViewModel extends ChangeNotifier with RecarregaComMudancas {
     }
   }
 
-  /// Renova e devolve a mensagem para o cliente (nova data ou o motivo da recusa).
+  /// Renova e devolve a nova data ou o motivo da recusa.
   Future<String> renovar(Emprestimo emprestimo) async {
     _renovando.add(emprestimo.id);
     notifyListeners();

@@ -13,7 +13,7 @@ router = APIRouter(prefix="/livros", tags=["Acervo"])
 
 @router.get("", response_model=list[LivroComDisponibilidade])
 async def consultar_acervo(_: UsuarioAtual, busca: str | None = None):
-    """Busca por título, autor ou ISBN. Mostra quantos exemplares estão disponíveis."""
+    """Busca por título, autor ou ISBN, com exemplares disponíveis."""
     return await acervo_service.consultar_acervo(busca)
 
 
@@ -29,7 +29,7 @@ async def detalhar_livro(isbn: str, _: UsuarioAtual):
 
 @router.get("/{isbn}/exemplares", response_model=list[ExemplarDetalhe])
 async def listar_exemplares(isbn: str, usuario: UsuarioAtual):
-    """Para bibliotecários, cada exemplar emprestado traz quem está com ele e até quando."""
+    """Exemplares do livro. Bibliotecários veem quem está com cada um."""
     return await acervo_service.listar_exemplares(isbn, incluir_emprestimo=isinstance(usuario, Bibliotecario))
 
 

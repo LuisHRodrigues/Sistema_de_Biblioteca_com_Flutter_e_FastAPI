@@ -5,7 +5,7 @@ import '../../../../data/services/api_client.dart';
 import '../../../../domain/models/livro.dart';
 import '../../../core/formatadores.dart';
 
-/// Cadastrar livro (com «include» Validar ISBN) e já criar os primeiros exemplares.
+/// Cadastra um livro (validando o ISBN) e seus primeiros exemplares.
 class CadastrarLivroViewModel extends ChangeNotifier {
   CadastrarLivroViewModel({required this._acervo}) {
     isbn.addListener(notifyListeners);
@@ -19,7 +19,7 @@ class CadastrarLivroViewModel extends ChangeNotifier {
   final editora = TextEditingController();
   final ano = TextEditingController();
 
-  /// Chave do Form da tela: `validate()` roda os validadores de cada campo.
+  /// Chave do formulário, usada para validar os campos.
   final formKey = GlobalKey<FormState>();
 
   int _exemplaresIniciais = 1;
@@ -30,7 +30,7 @@ class CadastrarLivroViewModel extends ChangeNotifier {
   bool get salvando => _salvando;
   String? get erro => _erro;
 
-  /// null enquanto o campo está vazio.
+  /// null se o campo está vazio.
   bool? get isbnValido =>
       isbn.text.trim().isEmpty ? null : validarIsbn(isbn.text.trim());
 
@@ -39,7 +39,7 @@ class CadastrarLivroViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Devolve o livro cadastrado, ou null se deu erro (a mensagem fica em [erro]).
+  /// Devolve o livro cadastrado, ou null em caso de erro (ver [erro]).
   Future<Livro?> salvar() async {
     if (formKey.currentState?.validate() == false) return null;
     final anoNumero = int.tryParse(ano.text.trim());

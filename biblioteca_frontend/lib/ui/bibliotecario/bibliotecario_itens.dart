@@ -9,7 +9,7 @@ const itensBibliotecario = [
   ItemNavegacao(TipoIcone.usuarios, 'Clientes'),
 ];
 
-/// Índices das abas, usados pelos atalhos do Início.
+/// Posição de cada aba, para os atalhos do Início.
 abstract final class AbaBibliotecario {
   static const inicio = 0;
   static const emprestar = 1;

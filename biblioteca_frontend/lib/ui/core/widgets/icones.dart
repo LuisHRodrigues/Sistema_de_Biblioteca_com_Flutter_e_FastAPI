@@ -2,10 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Ícones do design, desenhados a partir das medidas das telas.
-///
-/// Cada ícone tem o tamanho exato da sua área de tinta (em pt), e os traços
-/// ficam centrados meio traço para dentro dessa área.
+/// Ícones do design, desenhados à mão com as medidas das telas.
 enum TipoIcone {
   colunas(16.33, 16),
   marcador(10.67, 17),
@@ -175,7 +172,7 @@ class _Pintor extends CustomPainter {
     }
   }
 
-  /// Arco de [de] a [ate] graus (0° = direita, sentido horário, como no Canvas).
+  /// Arco de [de] a [ate] graus (0° = direita, sentido horário).
   void _arco(
     Canvas canvas,
     Paint p,

@@ -17,7 +17,7 @@ class ClienteEntrada(BaseModel):
 
 
 class ClienteAtualizacao(BaseModel):
-    """Todos os campos são opcionais: só o que vier é alterado."""
+    """Campos opcionais: só o que vier é alterado. CPF não muda."""
 
     nome: str | None = Field(default=None, min_length=1)
     email: EmailStr | None = None
@@ -26,7 +26,7 @@ class ClienteAtualizacao(BaseModel):
 
 
 class ClienteResumo(Cliente):
-    """Cliente com a situação atual, para listas do bibliotecário."""
+    """Cliente com a situação atual, para o bibliotecário."""
 
     emprestimos_ativos: int
     emprestimos_atrasados: int

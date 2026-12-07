@@ -50,7 +50,7 @@ class Exemplar {
   final String? localizacao;
   final EmprestimoAtual? emprestimoAtual;
 
-  /// Preenchidos só na consulta por código (GET /exemplares/{codigo}).
+  /// Só vêm na consulta por código.
   final String? titulo;
   final String? autor;
 

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// As quatro "lombadas" do logo da tela de login.
+/// Logo da tela de login (quatro lombadas de livro).
 class LogoBiblioteca extends StatelessWidget {
   const LogoBiblioteca({super.key});
 

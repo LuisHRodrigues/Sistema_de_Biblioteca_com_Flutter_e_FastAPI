@@ -22,7 +22,7 @@ import 'ui/core/theme/tema.dart';
 import 'ui/core/transicoes.dart';
 import 'ui/core/widgets/largura_maxima.dart';
 
-/// Monta as dependências (camada de dados) e o app.
+/// Raiz do app: registra os repositórios e monta o MaterialApp.
 class BibliotecaApp extends StatelessWidget {
   const BibliotecaApp({super.key, required this.api});
 
@@ -32,7 +32,7 @@ class BibliotecaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // Avisa as telas abertas quando algo muda, para recarregarem sozinhas.
+        // Avisa as telas quando algo muda, para recarregarem.
         Provider<AvisoDeMudancas>.value(value: api.avisos),
         Provider<SessaoRepository>(create: (_) => SessaoRepositoryPrefs()),
         Provider<AuthRepository>(
@@ -46,10 +46,10 @@ class BibliotecaApp extends StatelessWidget {
         Provider<MultaRepository>(create: (_) => MultaRepositoryApi(api)),
         Provider<ClienteRepository>(create: (_) => ClienteRepositoryApi(api)),
         ChangeNotifierProvider(
-          // Abre já logado se houver sessão salva no aparelho.
+          // Restaura o login salvo ao abrir o app.
           create: (ctx) {
             final sessao = SessaoViewModel(ctx.read<AuthRepository>());
-            // Token expirado: volta para o login.
+            // Token expirado: faz logout.
             api.aoExpirarSessao = sessao.sair;
             return sessao..restaurar();
           },
@@ -60,7 +60,7 @@ class BibliotecaApp extends StatelessWidget {
         title: 'Biblioteca',
         debugShowCheckedModeBanner: false,
         theme: criarTema(),
-        // Em telas largas (tablet, navegador), o app fica numa coluna central.
+        // Em telas largas, centraliza o app numa coluna.
         builder: (context, child) => LarguraMaxima(child: child!),
         home: const _Raiz(),
       ),
@@ -68,7 +68,7 @@ class BibliotecaApp extends StatelessWidget {
   }
 }
 
-/// Mostra o login ou a área certa conforme o tipo do usuário logado.
+/// Mostra o login ou a área do usuário logado.
 class _Raiz extends StatelessWidget {
   const _Raiz();
 
@@ -81,7 +81,7 @@ class _Raiz extends StatelessWidget {
     } else {
       tela = _area(sessao.usuario?.tipo);
     }
-    // Entrar e sair da conta: a área nova aparece com fade e zoom.
+    // Anima a troca ao entrar ou sair da conta.
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 380),
       switchInCurve: Curves.easeOut,

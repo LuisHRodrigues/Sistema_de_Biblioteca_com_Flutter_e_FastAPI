@@ -21,7 +21,7 @@ class InicioScreen extends StatefulWidget {
   final VoidCallback aoNovoEmprestimo;
   final VoidCallback aoRegistrarDevolucao;
 
-  /// Hora usada na saudação (os testes fixam um valor).
+  /// Hora da saudação. Os testes fixam um valor.
   final DateTime? agora;
 
   @override

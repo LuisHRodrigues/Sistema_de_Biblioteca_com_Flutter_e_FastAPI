@@ -21,7 +21,7 @@ class ExemplarEntrada(BaseModel):
 
 
 class ExemplarAtualizacao(BaseModel):
-    """Só os campos enviados mudam."""
+    """Só os campos enviados são alterados."""
 
     status: StatusExemplar | None = None
     localizacao: str | None = None

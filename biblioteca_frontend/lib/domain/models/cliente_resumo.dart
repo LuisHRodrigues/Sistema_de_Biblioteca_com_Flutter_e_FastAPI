@@ -21,7 +21,7 @@ class ClienteResumo {
   final int multasPendentes;
   final double multasPendentesTotal;
 
-  /// Multa tem prioridade sobre atraso, que tem prioridade sobre "regular".
+  /// Situação mais grave: multa, depois atraso, depois regular.
   SituacaoCliente get situacao {
     if (multasPendentes > 0) return SituacaoCliente.multa;
     if (emprestimosAtrasados > 0) return SituacaoCliente.atraso;

@@ -16,7 +16,7 @@ async def criar(dados: ClienteEntrada, _: BibliotecarioAtual):
 
 @router.get("", response_model=list[ClienteResumo])
 async def listar(_: BibliotecarioAtual, busca: str | None = None):
-    """Clientes com a situação atual: empréstimos, atrasos, reservas e multas."""
+    """Clientes com empréstimos, atrasos, reservas e multas."""
     return await cliente_service.resumos(await cliente_service.listar(busca))
 
 

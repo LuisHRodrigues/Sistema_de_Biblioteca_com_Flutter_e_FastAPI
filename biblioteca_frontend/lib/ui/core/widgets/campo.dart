@@ -4,11 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/cores.dart';
 import '../theme/tipografia.dart';
 
-/// Campo de texto com borda, no estilo do design (sem label).
+/// Campo de texto com borda, no estilo do design.
 ///
-/// É um [FormField]: dentro de um [Form], o [validador] roda no
-/// `formKey.currentState!.validate()` e a mensagem aparece embaixo do campo,
-/// com a borda em vermelho. Sem erro, o visual é o mesmo do design.
+/// Dentro de um [Form], mostra o erro do [validador] embaixo e deixa a borda vermelha.
 class CampoTexto extends StatelessWidget {
   const CampoTexto({
     super.key,
@@ -40,13 +38,13 @@ class CampoTexto extends StatelessWidget {
   final bool maiusculas;
   final FormFieldValidator<String>? validador;
 
-  /// false quando a tela já mostra a mensagem em outro lugar (só a borda fica vermelha).
+  /// false: só deixa a borda vermelha, sem o texto do erro.
   final bool mostrarErro;
 
-  /// Máscaras e limites do texto (ver `mascaras.dart`).
+  /// Máscaras e limites (ver `mascaras.dart`).
   final List<TextInputFormatter>? formatadores;
 
-  /// Widget no fim do campo (ex.: botão de mostrar a senha).
+  /// Widget no fim do campo (ex.: mostrar senha).
   final Widget? sufixo;
 
   @override
@@ -79,7 +77,7 @@ class CampoTexto extends StatelessWidget {
                     onSubmitted: aoEnviar,
                     inputFormatters: formatadores,
                     onChanged: (valor) {
-                      // Depois do primeiro erro, revalida enquanto digita.
+                      // Se já tem erro, revalida a cada tecla.
                       if (estado.hasError) estado.validate();
                       aoMudar?.call(valor);
                     },
@@ -112,7 +110,7 @@ class CampoTexto extends StatelessWidget {
   }
 }
 
-/// Label em cima + campo.
+/// Campo com label em cima.
 class CampoComLabel extends StatelessWidget {
   const CampoComLabel({
     super.key,

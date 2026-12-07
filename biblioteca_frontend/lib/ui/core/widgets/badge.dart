@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/cores.dart';
 import '../theme/tipografia.dart';
 
-/// Etiqueta com pontinho colorido ("2 disponíveis", "Ativa", "Multa"...).
+/// Etiqueta com pontinho colorido ("Ativa", "Multa"...).
 class Etiqueta extends StatelessWidget {
   const Etiqueta(
     this.texto, {

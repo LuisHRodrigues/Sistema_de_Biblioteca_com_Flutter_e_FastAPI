@@ -20,7 +20,7 @@ class CadastrarLivroScreen extends StatelessWidget {
     required this.aoCadastrar,
   });
 
-  /// Link "Exemplares": escolher um livro do acervo para gerenciar os exemplares.
+  /// Link "Exemplares": escolhe um livro para gerenciar os exemplares.
   final VoidCallback aoVerExemplares;
 
   /// Depois de salvar, abre os exemplares do livro novo.
@@ -90,7 +90,7 @@ class CadastrarLivroScreen extends StatelessWidget {
                   teclado: TextInputType.number,
                   formatadores: mascaraIsbn,
                   validador: Validar.isbn,
-                  // A linha de ajuda já diz se o ISBN é válido (como no design).
+                  // O erro do ISBN aparece na linha de ajuda.
                   mostrarErro: false,
                   ajuda: Text(
                     valido == null

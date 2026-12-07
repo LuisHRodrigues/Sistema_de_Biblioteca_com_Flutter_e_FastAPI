@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/cores.dart';
 import 'icones.dart';
 
-/// Seta "<" de voltar. A área de toque é maior que o desenho.
+/// Seta de voltar, com área de toque maior que o desenho.
 class BotaoVoltar extends StatelessWidget {
   const BotaoVoltar({super.key, this.onPressed});
 

@@ -9,7 +9,7 @@ class ReservaEntrada(BaseModel):
 
 class ReservaSaida(BaseModel):
     reserva: Reserva
-    posicao: int | None = None  # posição na fila (só para reservas ativas)
+    posicao: int | None = None  # posição na fila; None se não está ativa
     titulo: str
     autor: str
     cliente_nome: str

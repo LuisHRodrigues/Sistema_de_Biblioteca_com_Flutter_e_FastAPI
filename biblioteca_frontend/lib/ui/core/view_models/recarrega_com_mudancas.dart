@@ -4,12 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/services/aviso_de_mudancas.dart';
 
-/// Para ViewModels de telas que mostram dados do servidor: recarrega sozinho
-/// quando outra tela muda algo (ex.: um empréstimo novo atualiza o Início,
-/// a lista do Devolver e os clientes).
+/// Recarrega a tela quando outra tela altera algum dado.
 ///
-/// Vários avisos seguidos (ex.: cadastrar um livro com 3 exemplares) viram
-/// uma recarga só.
+/// Avisos seguidos viram uma recarga só.
 mixin RecarregaComMudancas on ChangeNotifier {
   StreamSubscription<void>? _inscricao;
   Timer? _espera;

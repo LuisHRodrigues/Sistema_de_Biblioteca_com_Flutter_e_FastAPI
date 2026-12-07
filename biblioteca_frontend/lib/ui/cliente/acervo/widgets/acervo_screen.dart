@@ -22,10 +22,10 @@ class AcervoScreen extends StatefulWidget {
   final ValueChanged<Livro> aoAbrirLivro;
   final String titulo;
 
-  /// "Olá, Luis" no canto direito (só na área do cliente).
+  /// Saudação no canto direito (área do cliente).
   final String? saudacao;
 
-  /// Botão de voltar no lugar da saudação (quando a lista é usada para escolher um livro).
+  /// Mostra "voltar" no lugar da saudação, ao escolher um livro.
   final Widget? voltar;
 
   @override

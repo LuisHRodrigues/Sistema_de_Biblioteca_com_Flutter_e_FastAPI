@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Paleta medida nas telas do design.
+/// Cores do app, tiradas do design.
 abstract final class Cores {
   static const fundo = Color(0xFFF6F5F1);
   static const superficie = Color(0xFFFFFFFF);
@@ -20,7 +20,7 @@ abstract final class Cores {
   static const avatarClaro = Color(0xFFE4DDD3);
   static const caixaFundo = Color(0xFFF4F2EE);
 
-  // Pontinhos dos badges
+  // Pontinhos das etiquetas
   static const verde = Color(0xFF9CB8A6);
   static const vermelho = Color(0xFFC4898F);
   static const salmao = Color(0xFFC39A86);
@@ -29,10 +29,10 @@ abstract final class Cores {
   static const amarelo = Color(0xFFC8B06A);
   static const cinza = Color(0xFFB5B2AC);
 
-  /// Texto de erro
+  /// Texto e borda de erro
   static const vermelhoTexto = Color(0xFFB0545C);
 
-  /// Capas de livro (placeholders), usadas em sequência.
+  /// Cores das capas de livro, usadas em rodízio.
   static const capas = [
     Color(0xFFE9E5DC),
     Color(0xFFE7E0D6),

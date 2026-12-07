@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-/// Endereço da API. Pode ser trocado com --dart-define=API_URL=http://...
+/// Endereço da API. Troque com --dart-define=API_URL=http://...
 ///
-/// Sem o define: no emulador Android, 10.0.2.2 é o "localhost" do computador.
+/// No emulador Android, 10.0.2.2 aponta para o computador.
 String urlDaApi() {
   const definida = String.fromEnvironment('API_URL');
   if (definida.isNotEmpty) return definida;

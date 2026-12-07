@@ -28,7 +28,7 @@ class AcervoViewModel extends ChangeNotifier with RecarregaComMudancas {
   String? get erro => _erro;
   FiltroAcervo get filtro => _filtro;
 
-  /// "Disponíveis" esconde os indisponíveis; "Autor" ordena por autor.
+  /// "Disponíveis" filtra; "Autor" ordena por autor.
   List<Livro> get livros {
     final lista = _filtro == FiltroAcervo.disponiveis
         ? _livros.where((l) => l.disponivel).toList()
@@ -39,7 +39,7 @@ class AcervoViewModel extends ChangeNotifier with RecarregaComMudancas {
     return lista;
   }
 
-  /// Índice fixo de cada livro (para a cor da capa não mudar ao filtrar).
+  /// Índice fixo por livro, para a cor da capa não mudar ao filtrar.
   int indiceDe(Livro livro) => _livros.indexOf(livro);
 
   Future<void> carregar() async {
@@ -56,7 +56,7 @@ class AcervoViewModel extends ChangeNotifier with RecarregaComMudancas {
     }
   }
 
-  /// Busca no servidor 300 ms depois que a pessoa para de digitar.
+  /// Busca 300 ms após parar de digitar.
   void aoDigitar(String _) {
     _espera?.cancel();
     _espera = Timer(const Duration(milliseconds: 300), carregar);

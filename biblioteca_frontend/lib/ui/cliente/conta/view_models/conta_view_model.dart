@@ -10,7 +10,7 @@ import '../../../../domain/models/usuario.dart';
 import '../../../core/sessao/sessao_view_model.dart';
 import '../../../core/view_models/recarrega_com_mudancas.dart';
 
-/// Conta do cliente: multas pendentes e histórico de empréstimos.
+/// Conta do cliente: multas e histórico.
 class ContaViewModel extends ChangeNotifier with RecarregaComMudancas {
   ContaViewModel({
     required this._sessao,

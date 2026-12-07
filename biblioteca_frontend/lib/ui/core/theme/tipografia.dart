@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'cores.dart';
 
-/// Estilos de texto do design: Inter variável, com tamanhos medidos nas telas.
+/// Estilos de texto do design, com a fonte Inter.
 ///
-/// O tamanho óptico (opsz) acompanha o tamanho da fonte, como o Figma faz por padrão.
+/// O tamanho óptico (opsz) segue o tamanho da fonte, como no Figma.
 abstract final class Tipo {
   static TextStyle w(
     double tamanho,

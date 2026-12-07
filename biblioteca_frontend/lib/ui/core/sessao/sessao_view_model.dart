@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../domain/models/usuario.dart';
 
-/// Quem está logado. O app troca de área (login, cliente, bibliotecário) ouvindo esta classe.
+/// Quem está logado. A raiz do app troca de tela quando muda.
 class SessaoViewModel extends ChangeNotifier {
   SessaoViewModel(this._auth);
 
@@ -13,7 +13,7 @@ class SessaoViewModel extends ChangeNotifier {
 
   Usuario? get usuario => _usuario;
 
-  /// true enquanto lê a sessão guardada no aparelho, ao abrir o app.
+  /// true enquanto lê o login salvo, ao abrir o app.
   bool get restaurando => _restaurando;
 
   Future<void> restaurar() async {

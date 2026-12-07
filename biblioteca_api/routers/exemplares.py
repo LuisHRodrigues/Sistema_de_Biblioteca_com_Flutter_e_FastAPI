@@ -11,13 +11,13 @@ router = APIRouter(prefix="/exemplares", tags=["Acervo"])
 
 @router.get("/{codigo}", response_model=ExemplarComLivro)
 async def consultar(codigo: str, _: BibliotecarioAtual):
-    """Exemplar com título e autor do livro (tela de empréstimo)."""
+    """Exemplar com título e autor do livro."""
     return await acervo_service.consultar_exemplar(codigo)
 
 
 @router.patch("/{codigo}", response_model=Exemplar)
 async def atualizar(codigo: str, dados: ExemplarAtualizacao, _: BibliotecarioAtual):
-    """Muda o status (disponível/indisponível) e/ou a localização."""
+    """Muda status (disponível/indisponível) e/ou localização."""
     return await acervo_service.atualizar_exemplar(codigo, dados)
 
 
@@ -28,5 +28,5 @@ async def remover(codigo: str, _: BibliotecarioAtual):
 
 @router.patch("/{codigo}/devolver", response_model=DevolucaoSaida)
 async def devolver_pelo_codigo(codigo: str, _: BibliotecarioAtual):
-    """Devolução lendo o código do exemplar, sem precisar saber o id do empréstimo."""
+    """Devolução pelo código do exemplar."""
     return await emprestimo_service.devolver_por_exemplar(codigo)

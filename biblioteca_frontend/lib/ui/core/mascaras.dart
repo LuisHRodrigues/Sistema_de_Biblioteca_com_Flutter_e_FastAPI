@@ -1,9 +1,8 @@
 import 'package:flutter/services.dart';
 
-/// Máscaras dos campos: formatam enquanto o usuário digita.
+/// Máscaras que formatam o campo enquanto o usuário digita.
 ///
-/// Todas jogam fora o que não é número (regex `\D`) e limitam a quantidade de
-/// dígitos, então não dá para digitar letras nem passar do tamanho.
+/// Aceitam só números e limitam o tamanho.
 
 final _naoDigito = RegExp(r'\D');
 
@@ -12,7 +11,7 @@ String _digitos(String texto, int maximo) {
   return d.length > maximo ? d.substring(0, maximo) : d;
 }
 
-/// 52998224725 -> 529.982.247-25 (vale também para o texto pela metade).
+/// 52998224725 -> 529.982.247-25 (funciona com o CPF incompleto).
 String formatarCpf(String texto) => _digitos(texto, 11).replaceFirstMapped(
   RegExp(r'^(\d{1,3})(\d{1,3})?(\d{1,3})?(\d{1,2})?$'),
   (m) => [
@@ -23,7 +22,7 @@ String formatarCpf(String texto) => _digitos(texto, 11).replaceFirstMapped(
   ].join(),
 );
 
-/// 11987654321 -> (11) 98765-4321 (celular) e 1133334444 -> (11) 3333-4444 (fixo).
+/// Celular: (11) 98765-4321. Fixo: (11) 3333-4444.
 String formatarTelefone(String texto) {
   final d = _digitos(texto, 11);
   if (d.length == 11) {
@@ -42,7 +41,7 @@ String formatarTelefone(String texto) {
   );
 }
 
-/// Aplica uma das funções acima a cada tecla, com o cursor no fim do texto.
+/// Aplica a formatação a cada tecla e põe o cursor no fim.
 class Mascara extends TextInputFormatter {
   const Mascara(this._formatar);
 
@@ -64,7 +63,7 @@ class Mascara extends TextInputFormatter {
   }
 }
 
-/// ISBN-13: só números e hífens, até 17 caracteres (13 dígitos + 4 hífens).
+/// ISBN: números e hífens, até 17 caracteres.
 final mascaraIsbn = <TextInputFormatter>[
   FilteringTextInputFormatter.allow(RegExp(r'[\d-]')),
   LengthLimitingTextInputFormatter(17),

@@ -4,7 +4,7 @@ import '../theme/cores.dart';
 import '../theme/tipografia.dart';
 import 'icones.dart';
 
-/// Campo de busca com lupa.
+/// Campo de busca com ícone de lupa.
 class CampoBusca extends StatelessWidget {
   const CampoBusca({
     super.key,

@@ -32,7 +32,7 @@ class Reserva {
   final String autor;
   final String clienteNome;
 
-  /// A API devolve {"reserva": {...}, "posicao": n, "titulo": ...}.
+  /// A API manda a reserva aninhada, com posição e título ao lado.
   factory Reserva.fromJson(Map<String, dynamic> json) {
     final r = json['reserva'] as Map<String, dynamic>;
     return Reserva(

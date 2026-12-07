@@ -30,7 +30,7 @@ class Emprestimo {
   final String autor;
   final String clienteNome;
 
-  /// Só nas devoluções previstas do painel.
+  /// Há fila de reserva. Só vem no painel.
   final bool temFila;
 
   bool get aberto => dataDevolucao == null;

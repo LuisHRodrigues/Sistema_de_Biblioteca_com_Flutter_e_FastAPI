@@ -10,13 +10,13 @@ router = APIRouter(tags=["Painel"])
 
 @router.get("/painel", response_model=Painel)
 async def painel(_: BibliotecarioAtual):
-    """Resumo para a tela inicial do bibliotecário."""
+    """Resumo da tela inicial do bibliotecário."""
     return await emprestimo_service.painel()
 
 
 @router.get("/config", response_model=Regras)
 async def regras():
-    """Regras de negócio que o app precisa mostrar (prazo, renovações, valor da multa)."""
+    """Prazo, renovações e multa, para o app mostrar."""
     return Regras(
         prazo_emprestimo_dias=settings.prazo_emprestimo_dias,
         max_renovacoes=settings.max_renovacoes,

@@ -7,7 +7,7 @@ import '../services/api_client.dart';
 abstract interface class EmprestimoRepository {
   Future<List<Emprestimo>> meusEmprestimos({bool apenasAbertos = false});
 
-  /// Todos os empréstimos ainda não devolvidos (só bibliotecário).
+  /// Empréstimos não devolvidos (bibliotecário).
   Future<List<Emprestimo>> abertos();
   Future<Emprestimo> renovar(int id);
   Future<Emprestimo> realizar({
@@ -72,7 +72,7 @@ class EmprestimoRepositoryApi implements EmprestimoRepository {
   Future<Painel> painel() async =>
       Painel.fromJson(await _api.get('/painel') as Map<String, dynamic>);
 
-  /// As regras quase nunca mudam: busca uma vez e guarda.
+  /// Busca as regras uma vez e reaproveita.
   @override
   Future<Regras> regras() async => _regras ??= Regras.fromJson(
     await _api.get('/config') as Map<String, dynamic>,

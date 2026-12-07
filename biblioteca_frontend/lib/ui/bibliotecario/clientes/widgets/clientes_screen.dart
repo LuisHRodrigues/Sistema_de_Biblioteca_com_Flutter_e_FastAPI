@@ -18,7 +18,7 @@ class ClientesScreen extends StatefulWidget {
     this.modoSelecao = false,
   });
 
-  /// Tocar num cliente: edita (aba Clientes) ou escolhe (tela de empréstimo).
+  /// Ao tocar num cliente: editar ou escolher, conforme a tela.
   final ValueChanged<ClienteResumo> aoAbrirCliente;
   final VoidCallback? aoNovoCliente;
   final bool modoSelecao;

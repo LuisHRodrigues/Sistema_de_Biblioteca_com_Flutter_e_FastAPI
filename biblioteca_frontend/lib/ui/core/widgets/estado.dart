@@ -4,7 +4,7 @@ import '../theme/cores.dart';
 import '../theme/tipografia.dart';
 import 'botoes.dart';
 
-/// Carregando / erro / lista vazia, no mesmo estilo das telas.
+/// Indicador de carregamento.
 class EstadoCarregando extends StatelessWidget {
   const EstadoCarregando({super.key});
 
@@ -62,7 +62,7 @@ class EstadoVazio extends StatelessWidget {
   );
 }
 
-/// Mostra uma mensagem rápida no rodapé (erros de ação, confirmações).
+/// Mostra uma mensagem rápida no rodapé.
 void avisar(BuildContext context, String mensagem) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()

@@ -45,7 +45,7 @@ async def criar_indices() -> None:
 
 
 async def proximo_id(nome: str) -> int:
-    """Gera ids inteiros sequenciais (o diagrama usa `int id`) com um contador atômico."""
+    """Próximo id inteiro da sequência `nome` (contador atômico no Mongo)."""
     doc = await get_db().contadores.find_one_and_update(
         {"_id": nome},
         {"$inc": {"seq": 1}},
@@ -56,10 +56,9 @@ async def proximo_id(nome: str) -> int:
 
 
 def para_doc(modelo: BaseModel, chave: str = "id") -> dict[str, Any]:
-    """Modelo -> documento Mongo. A chave do modelo vira o `_id` do documento.
+    """Modelo -> documento Mongo, com `chave` virando o `_id`.
 
-    mode="json" transforma `date` em texto ISO (AAAA-MM-DD), que o Mongo
-    compara corretamente em ordem cronológica.
+    Datas viram texto AAAA-MM-DD, que ordena igual à data.
     """
     doc = modelo.model_dump(mode="json")
     doc["_id"] = doc.pop(chave)
@@ -67,7 +66,7 @@ def para_doc(modelo: BaseModel, chave: str = "id") -> dict[str, Any]:
 
 
 def de_doc(doc: dict[str, Any], chave: str = "id") -> dict[str, Any]:
-    """Documento Mongo -> dict pronto para validar no modelo."""
+    """Documento Mongo -> dict do modelo (`_id` volta a ser `chave`)."""
     doc = dict(doc)
     doc[chave] = doc.pop("_id")
     return doc
