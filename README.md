@@ -349,7 +349,7 @@ Cada exemplar pode ter uma localização (ex.: "Estante B3").
 
 ### Validações
 
-- **ISBN-13**: precisa começar com 978 ou 979 e ter o **dígito verificador** correto.
+- **ISBN-13**: precisa ter 13 dígitos e começar com 978 ou 979. O dígito verificador não é conferido.
   É guardado só com números, então `978-85-...` e `97885...` são o mesmo livro.
 - **CPF**: os dois dígitos verificadores são conferidos, e o CPF é guardado só com números.
 - **Código do exemplar**: formato `XX-0000` (duas letras maiúsculas, hífen, quatro dígitos).

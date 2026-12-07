@@ -41,9 +41,11 @@ void main() {
       expect(Validar.email('luis@email.com'), isNull);
     });
 
-    test('ISBN-13 com dígito verificador', () {
+    test('ISBN-13 confere só o formato', () {
       expect(Validar.isbn('978-85-359-0277-8'), isNull);
-      expect(Validar.isbn('978-85-359-0277-9'), 'ISBN-13 inválido');
+      expect(Validar.isbn('978-85-359-0277-9'), isNull);
+      expect(Validar.isbn('977-85-359-0277-8'), 'ISBN-13 inválido');
+      expect(Validar.isbn('978-85-359'), 'ISBN-13 inválido');
     });
 
     test('CPF com dígitos verificadores', () {

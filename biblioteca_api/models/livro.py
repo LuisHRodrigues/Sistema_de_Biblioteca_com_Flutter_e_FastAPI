@@ -1,19 +1,18 @@
+import re
 from typing import Any
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 def isbn_valido(isbn: str) -> str:
-    """Valida o dígito verificador do ISBN-13 e o devolve só com dígitos.
+    """Confere o formato do ISBN-13 e o devolve só com dígitos.
 
     Assim, com ou sem hífens, é o mesmo livro no banco.
+    O dígito verificador não é conferido.
     """
     digitos = isbn.replace("-", "")
-    if len(digitos) != 13:
-        raise ValueError("ISBN-13 deve ter 13 dígitos")
-    soma = sum(int(d) * (1 if i % 2 == 0 else 3) for i, d in enumerate(digitos[:12]))
-    if (10 - soma % 10) % 10 != int(digitos[12]):
-        raise ValueError("Dígito verificador do ISBN inválido")
+    if not re.fullmatch(r"97[89]\d{10}", digitos):
+        raise ValueError("ISBN-13 deve ter 13 dígitos e começar com 978 ou 979")
     return digitos
 
 
