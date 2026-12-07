@@ -81,11 +81,6 @@ A API cria estas contas sozinha quando sobe, para quem quiser testar o sistema r
 Além delas, a API cria um bibliotecário administrador com o `ADMIN_EMAIL` e a `ADMIN_SENHA` do `.env`,
 mas só quando o banco ainda não tem nenhum bibliotecário.
 
-> **Atenção:** as senhas das contas de teste estão no código, então qualquer pessoa com acesso ao
-> repositório consegue entrar. Em qualquer ambiente real, ponha `CONTAS_DEMO=false` no `.env`.
-> Isso só impede a criação das contas: as que já existem continuam no banco, e o cliente de teste
-> precisa ser apagado por `DELETE /clientes/{id}`.
-
 ### Acervo de exemplo
 
 Para o app já abrir com livros, a API cadastra 10 clássicos brasileiros com 1 a 3 exemplares cada
