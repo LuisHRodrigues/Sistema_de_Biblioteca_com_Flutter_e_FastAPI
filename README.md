@@ -423,6 +423,7 @@ Variáveis de ambiente lidas pela API. No Docker, elas vêm do `.env` da raiz, p
 | `ADMIN_EMAIL` / `ADMIN_SENHA` | | Primeiro bibliotecário, criado se o banco ainda não tiver nenhum |
 | `CONTAS_DEMO` | `true` | Cria as [contas de teste](#contas-de-teste). Use `false` em produção |
 | `ACERVO_DEMO` | `true` | Cadastra os [livros de exemplo](#acervo-de-exemplo) se o acervo estiver vazio |
+| `BUSCAR_CAPAS` | `true` | Busca as capas dos livros na [Open Library](https://openlibrary.org). Use `false` se a API não tiver internet |
 
 Para mudar uma regra de negócio no Docker, acrescente a variável no bloco `environment` do serviço `api`
 em `docker-compose.yml` e rode `docker compose up -d` de novo.

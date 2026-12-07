@@ -21,6 +21,7 @@ class Reserva {
     required this.autor,
     required this.clienteNome,
     this.posicao,
+    this.capaUrl,
   });
 
   final int id;
@@ -31,6 +32,7 @@ class Reserva {
   final String titulo;
   final String autor;
   final String clienteNome;
+  final String? capaUrl;
 
   /// A API manda a reserva aninhada, com posição e título ao lado.
   factory Reserva.fromJson(Map<String, dynamic> json) {
@@ -44,6 +46,7 @@ class Reserva {
       titulo: (json['titulo'] ?? '') as String,
       autor: (json['autor'] ?? '') as String,
       clienteNome: (json['cliente_nome'] ?? '') as String,
+      capaUrl: json['capa_url'] as String?,
     );
   }
 }

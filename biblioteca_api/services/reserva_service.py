@@ -25,6 +25,7 @@ async def saidas(reservas: list[Reserva]) -> list[ReservaSaida]:
             posicao=await posicao_na_fila(r),
             titulo=livro.titulo if livro else "",
             autor=livro.autor if livro else "",
+            capa_url=livro.capa_url if livro else None,
             cliente_nome=nomes.get(r.cliente_id, ""),
         ))
     return resultado

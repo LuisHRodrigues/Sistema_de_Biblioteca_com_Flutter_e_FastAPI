@@ -14,6 +14,7 @@ from schemas.acervo import (
     ExemplarDetalhe,
     LivroComDisponibilidade,
 )
+from services import capa_service
 from services.consultas import nomes_por_id
 
 
@@ -24,7 +25,9 @@ def normalizar_isbn(isbn: str) -> str:
         raise ErroNegocio(422, "isbn_invalido", str(erro))
 
 
-async def cadastrar_livro(livro: Livro) -> Livro:
+async def cadastrar_livro(livro: Livro, buscar_capa: bool = True) -> Livro:
+    if buscar_capa and livro.capa_url is None:
+        livro.capa_url = await capa_service.buscar_capa(livro.isbn, livro.titulo, livro.autor)
     try:
         await get_db().livros.insert_one(para_doc(livro, "isbn"))
     except DuplicateKeyError:
@@ -220,7 +223,10 @@ async def criar_acervo_demo() -> None:
     if not settings.acervo_demo or await db.livros.count_documents({}, limit=1):
         return
     for isbn, titulo, autor, editora, ano, locais in ACERVO_DEMO:
-        livro = await cadastrar_livro(Livro(isbn=isbn, titulo=titulo, autor=autor, editora=editora, ano=ano))
+        # As capas são buscadas depois, em segundo plano, para não atrasar a subida.
+        livro = await cadastrar_livro(
+            Livro(isbn=isbn, titulo=titulo, autor=autor, editora=editora, ano=ano), buscar_capa=False
+        )
         for local in locais:
             await adicionar_exemplar(livro.isbn, None, local)
     # Deixa um exemplar indisponível, para a demo mostrar esse status.

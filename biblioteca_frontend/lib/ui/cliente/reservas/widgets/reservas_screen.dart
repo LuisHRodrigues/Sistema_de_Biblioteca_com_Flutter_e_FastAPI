@@ -191,7 +191,12 @@ class _CardReserva extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CapaLivro(indice: indiceCapa + 1, largura: 45, altura: 65),
+              CapaLivro(
+                indice: indiceCapa + 1,
+                url: reserva.capaUrl,
+                largura: 45,
+                altura: 65,
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

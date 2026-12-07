@@ -117,7 +117,13 @@ class _Cabecalho extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CapaLivro(indice: indiceCapa, largura: 95.33, altura: 140, raio: 6),
+        CapaLivro(
+          indice: indiceCapa,
+          url: livro.capaUrl,
+          largura: 95.33,
+          altura: 140,
+          raio: 6,
+        ),
         const SizedBox(width: 20.7),
         Expanded(
           child: Column(
