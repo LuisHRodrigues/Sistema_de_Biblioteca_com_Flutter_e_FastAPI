@@ -30,13 +30,6 @@ String saudacao(DateTime agora) {
   return 'Boa noite';
 }
 
-/// Valida o ISBN-13 com o mesmo cálculo da API.
-bool validarIsbn(String isbn) {
-  final digitos = isbn.replaceAll('-', '');
-  if (!RegExp(r'^97[89]\d{10}$').hasMatch(digitos)) return false;
-  var soma = 0;
-  for (var i = 0; i < 12; i++) {
-    soma += int.parse(digitos[i]) * (i.isEven ? 1 : 3);
-  }
-  return (10 - soma % 10) % 10 == int.parse(digitos[12]);
-}
+/// Confere o formato do ISBN-13: 13 dígitos começando com 978 ou 979.
+bool validarIsbn(String isbn) =>
+    RegExp(r'^97[89]\d{10}$').hasMatch(isbn.replaceAll('-', ''));

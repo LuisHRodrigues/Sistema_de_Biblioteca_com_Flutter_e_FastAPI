@@ -10,11 +10,19 @@ def test_consultar_acervo_mostra_disponibilidade(api, cliente, livro):
     assert (item["total_exemplares"], item["exemplares_disponiveis"]) == (1, 1)
 
 
-def test_isbn_com_digito_errado_e_recusado(api, bib):
+def test_isbn_com_digito_errado_e_aceito(api, bib):
     r = api.post("/livros", headers=bib, json={
         "isbn": "978-85-359-0277-9", "titulo": "X", "autor": "Y", "editora": "Z", "ano": 2000,
     })
-    assert r.status_code == 422
+    assert r.status_code == 201
+
+
+def test_isbn_fora_do_formato_e_recusado(api, bib):
+    for isbn in ("123-45", "977-85-359-0277-8"):
+        r = api.post("/livros", headers=bib, json={
+            "isbn": isbn, "titulo": "X", "autor": "Y", "editora": "Z", "ano": 2000,
+        })
+        assert r.status_code == 422, isbn
 
 
 def test_livro_duplicado_mesmo_sem_hifens(api, bib, livro):
